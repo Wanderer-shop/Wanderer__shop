@@ -80,7 +80,8 @@
         @media(max-width:640px){ #entryAnnouncementModal .entry-popup-panel { width:96vw; max-height:94dvh; padding:1rem; border-radius:1rem; } }
         </style>
 <style>
-.product-card-carousel{scrollbar-width:thin;scrollbar-color:#c4b5fd transparent;-webkit-overflow-scrolling:touch}
+.product-card-carousel{scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch}
+.product-card-carousel::-webkit-scrollbar{display:none}
 .product-card-carousel>*{min-height:100%}
 .category-tabs-scroll{scrollbar-width:thin;scrollbar-color:#c4b5fd transparent}
 </style>
@@ -132,15 +133,109 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
     <meta name="wanderer-guide-build" content="GUIDE_BACK_ABOVE_HEADER_V413_20261122">
     <!-- WANDERER_POINTS_CODE_24H_V416_20261122 -->
 <!-- WANDERER_V427_SHEET_PACKAGE_ID_RECONCILE -->
-</head>
 <!-- WANDERER_V421_SCROLL_PROFIT_DAILY_20261122 -->
+<style id="ws429-style">
+#viewAdmin:not(.hidden){display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px} #viewAdmin>*{margin-top:0!important;min-width:0} #viewAdmin>div:first-child{grid-column:1/-1} #ws429Sidebar{grid-column:1;grid-row:2;align-self:start;position:sticky;top:55px;display:flex;flex-direction:column;max-height:calc(100vh - 70px);overflow:auto} #ws429Sidebar button{text-align:left} #viewAdmin>[id^="adminTab-"]{grid-column:2;grid-row:2} body.ws429-admin>header{display:none!important} body.ws429-admin>main{max-width:1500px} .ws429-card img{width:64px;height:64px;object-fit:contain;margin:8px auto} .ws429-card{display:flex;flex-direction:column;gap:8px;text-align:center} .ws429-card .ws429-price{margin-top:auto} .ws429-faq details{border:1px solid #ddd6fe;border-radius:12px;padding:12px;margin-top:8px} .ws429-faq summary{cursor:pointer;font-weight:700} .ws429-faq details p{margin-top:8px;font-size:13px} .ws429-bars{display:grid;grid-template-columns:repeat(24,minmax(18px,1fr));gap:4px;align-items:end;min-width:560px} .ws429-bar{background:#7c3aed;border-radius:4px 4px 0 0;min-height:2px} @media(max-width:700px){#viewAdmin:not(.hidden){grid-template-columns:128px minmax(0,1fr);gap:8px} #ws429Sidebar button{padding:8px 4px;font-size:10px} #viewAdmin>div:first-child{flex-wrap:wrap} }
+
+#ws429Sidebar .ws429-nav-group{border:1px solid var(--ws-card-border,#ddd6fe);border-radius:12px;flex-shrink:0;overflow:hidden}
+#ws429Sidebar summary{display:flex;align-items:center;gap:7px;padding:12px 8px;cursor:pointer;font-size:12px;font-weight:700;list-style:none;user-select:none}
+#ws429Sidebar summary::-webkit-details-marker{display:none}
+#ws429Sidebar summary>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+#ws429Sidebar .ws429-nav-arrow{width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin-right:3px;flex-shrink:0;transition:transform .15s}
+#ws429Sidebar details[open]>summary .ws429-nav-arrow{transform:rotate(45deg)}
+#ws429Sidebar details[open]>summary{background:rgba(124,58,237,.10)}
+#ws429Sidebar .ws429-nav-children{display:flex;flex-direction:column;gap:4px;padding:5px 5px 7px 12px}
+#ws429Sidebar .ws429-nav-children button{width:100%;white-space:normal;overflow-wrap:anywhere}
+#ws429Sidebar summary:focus-visible,#ws429Sidebar button:focus-visible{outline:2px solid #8b5cf6;outline-offset:-2px}
+@media(max-width:700px){#ws429Sidebar summary{padding:9px 4px;font-size:10px;gap:4px}#ws429Sidebar .ws429-nav-children{padding:4px}}
+/* v4.31: storefront-only card and review layout */
+#reviewsFloatingBox{animation:none!important;transform:none!important;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;touch-action:pan-y;padding-right:6px;scrollbar-width:thin}
+#appsGrid{align-items:stretch}
+#appsGrid .ws429-card{box-sizing:border-box;flex:none;min-height:0;height:310px;min-width:0;overflow:hidden;gap:8px}
+#appsGrid .ws429-card img{width:76px;height:76px;max-width:100%;object-fit:contain;object-position:center;flex:none;margin:8px auto 0}
+#appsGrid .ws429-card h4,#appsGrid .ws429-card>p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:ellipsis;overflow-wrap:anywhere;min-width:0;flex:none;line-height:1.35}
+#appsGrid .ws429-card h4{height:2.7em} #appsGrid .ws429-card>p{height:2.7em}
+#appsGrid .ws429-card .ws429-price{margin-top:auto;min-height:40px;overflow:hidden} #appsGrid .ws429-card button{flex:none}
+#ws431FaqPublic p{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:640px){#appsGrid .ws429-card{height:310px}}
+
+/* v4.33: FAQ dialog and square logo frames */
+#ws433FaqDialog{padding:0;width:min(94vw,600px);max-height:85dvh;margin:auto;overflow:hidden;box-sizing:border-box}
+#ws433FaqDialog::backdrop{background:rgba(15,23,42,.65)}
+.ws433-faq-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid #ddd6fe}
+.ws433-faq-body{padding:12px 20px 20px;max-height:calc(85dvh - 72px);overflow-y:auto;overscroll-behavior:contain}
+#ws433FaqDialog summary{overflow-wrap:anywhere}
+#appsGrid .ws429-card{height:330px}
+#appsGrid .ws429-card .ws433-logo{width:100px;height:100px;max-width:100%;flex:none;align-self:center;border-radius:21px;overflow:hidden;margin:8px auto 0;background:transparent;padding:0}
+#appsGrid .ws429-card .ws433-logo img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center;margin:0;border-radius:0;padding:0;transform:scale(1.12)}
+#reviewsFloatingBox{scrollbar-color:#c4b5fd transparent}
+
+/* v4.34: guide lightbox and integrated admin controls */
+#ws434RibbonHome:empty{display:none} .ws434-admin-header{gap:16px;flex-wrap:wrap}
+#ws434AdminControls{margin-left:auto;max-width:100%}
+#ws434AdminControls #adminRibbon{position:static;background:transparent;box-shadow:none;padding:0;gap:12px;flex-wrap:wrap;justify-content:flex-end;color:#e2e8f0}
+#adminRibbon>span{overflow-wrap:anywhere;min-width:0}.ws434-admin-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#ws434AdminControls #adminRibbon button{padding:9px 14px;border-radius:12px;font-weight:700;white-space:nowrap}
+#ws434RibbonHome #ws433RefreshAdminBtn{display:none}
+#ws434GuideLightbox{margin:auto;padding:0;border:0;border-radius:20px;width:min(94vw,1100px);max-width:94vw;max-height:94dvh;background:#111827;color:white;overflow:auto}
+#ws434GuideLightbox::backdrop{background:rgba(0,0,0,.84)}
+.ws434-guide-inner{padding:14px;display:flex;flex-direction:column;gap:12px}.ws434-guide-inner header{display:flex;align-items:center;justify-content:space-between;gap:12px}.ws434-guide-inner h2{font-weight:700;overflow-wrap:anywhere}.ws434-guide-inner button{background:#334155;color:white;border:0;border-radius:12px;min-width:40px;min-height:44px;font-size:24px;cursor:pointer}.ws434-guide-inner button:disabled{opacity:.3;cursor:default}.ws434-guide-stage{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px}.ws434-guide-stage img{width:100%;max-height:74dvh;object-fit:contain;min-width:0}.ws434-guide-inner p{text-align:center;font-size:13px;color:#cbd5e1}
+@media(max-width:640px){#ws434AdminControls{margin-left:0;width:100%}#ws434AdminControls #adminRibbon,.ws434-admin-actions{justify-content:flex-start}.ws434-guide-stage{grid-template-columns:36px minmax(0,1fr) 36px;gap:4px}.ws434-guide-inner button{min-width:36px}.ws434-guide-inner{padding:8px}}
+
+/* v4.37: inline guide carousel */
+.ws437-guide-stage{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:12px;align-items:center;min-width:0}
+.ws437-guide-nav{width:44px;height:44px;border:1px solid #c4b5fd;border-radius:50%;color:#7c3aed;background:transparent;font-size:22px;cursor:pointer}
+.ws437-guide-nav:disabled{opacity:.3;cursor:default}
+.ws437-guide-trigger{display:block;width:100%;min-width:0;cursor:zoom-in;border-radius:12px;overflow:hidden}
+.ws437-guide-trigger img{display:block;width:100%;height:clamp(220px,60vw,620px);object-fit:contain}
+@media(max-width:640px){.ws437-guide-stage{grid-template-columns:32px minmax(0,1fr) 32px;gap:5px}.ws437-guide-nav{width:32px;height:40px;font-size:18px}.ws437-guide-trigger img{height:clamp(180px,80vw,420px)}}
+
+/* v4.35: responsive storefront, preserving existing carousel and detail view */
+#ws435BankMenu{display:none}
+#hamburgerDrawer>div:last-child,#cartDrawer>div:last-child{max-width:100%;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain}
+#hamburgerDrawer>div:last-child>div,#cartDrawer>div:last-child>div{min-width:0;flex-shrink:0}
+#ws435StoreHeader>div>div:first-child{min-width:0}
+#topNavShopName{overflow-wrap:anywhere;min-width:0}
+#appsGrid .ws429-card .ws429-price strong{overflow-wrap:anywhere;line-height:1.2}
+@media (min-width:641px) and (max-width:1180px){
+ #appsGrid .ws429-card{width:clamp(160px,22vw,208px);height:310px;padding:12px;gap:7px}
+ #appsGrid .ws429-card .ws433-logo{width:88px;height:88px;border-radius:19px}
+ #ws435StoreHeader>div{gap:8px} #topNavShopName{font-size:clamp(14px,2vw,20px)}
+ #ws435StoreHeader #navStoreStatusIndicator{flex-shrink:0} #ws435StoreHeader>div>div:last-child{flex-shrink:0}
+}
+@media(max-width:640px){
+ #ws435BankHeader{display:none!important} #ws435BankMenu{display:flex}
+ #ws435StoreHeader>div{padding:8px 10px;gap:6px}
+ #ws435StoreHeader>div>div:first-child{flex:1;flex-wrap:wrap;gap:3px}
+ #topNavShopName{font-size:clamp(12px,4vw,18px);line-height:1.2;letter-spacing:0}
+ #navStoreStatusIndicator{font-size:9px;padding:2px 5px;white-space:nowrap}
+ #ws435StoreHeader>div>div:last-child{flex-shrink:0;gap:4px}
+ #ws435CartHeader{padding:8px;gap:4px;min-height:40px} #ws435CartHeader>span:not(#cartBadgeCount){display:none}
+ #ws435StoreHeader button[onclick="toggleHamburgerDrawer(true)"]{min-width:40px;min-height:40px}
+ body>main{padding:12px 10px;min-width:0}
+ #viewHome>div,#viewHome>section{min-width:0;max-width:100%}
+ #appsGrid{gap:8px} #appsGrid .ws429-card{width:clamp(108px,calc((100% - 8px)/2),156px);height:218px;padding:9px 7px;gap:5px;border-radius:18px}
+ #appsGrid .ws429-card>p,#appsGrid .ws429-card>span{display:none!important}
+ #appsGrid .ws429-card .ws433-logo{width:68px;height:68px;border-radius:15px;margin:2px auto 0}
+ #appsGrid .ws429-card h4{font-size:12px;line-height:1.3;height:2.6em;margin:0}
+ #appsGrid .ws429-card .ws429-price{min-height:0;overflow:visible} #appsGrid .ws429-card .ws429-price p{font-size:10px} #appsGrid .ws429-card .ws429-price strong{font-size:14px}
+ #appsGrid .ws429-card button{font-size:11px;min-height:36px;padding:6px 2px;line-height:1.2}
+ button[onclick^="scrollProductCards("]{width:24px;height:32px}
+ #shopGuideStatsBar>div{gap:5px;padding:8px 4px} #shopGuideStatsBar>div>div{min-width:0;overflow-wrap:anywhere}
+ #shopGuideStatsBar strong{font-size:14px} #hamburgerDrawer>div:last-child{width:min(320px,100%)}
+ #bankAccountsModal>div{max-width:100%;max-height:90dvh;overflow-y:auto}
+ #viewAdmin:not(.hidden){grid-template-columns:minmax(0,1fr)} #ws429Sidebar{grid-column:1;grid-row:2;position:static;max-height:40dvh} #viewAdmin>[id^="adminTab-"]{grid-column:1;grid-row:3;min-width:0;overflow-x:auto}
+}
+</style></head>
 <body class="bg-pastel-bgLight dark:bg-pastel-bgDark text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
     <div id="wandererFloatingDecorations" aria-label="ของตกแต่งหน้าร้าน"></div>
 
     <!-- ADMIN FLOATING RIBBON -->
+    <div id="ws434RibbonHome"></div>
     <div id="adminRibbon" class="hidden bg-purple-900 text-purple-200 text-xs py-1.5 px-4 flex justify-between items-center sticky top-0 z-50 shadow-md">
         <span><i class="fa-solid fa-user-shield mr-1 text-cyan-400"></i> โหมดผู้ดูแลระบบ: <strong id="adminUsernameShow">pao</strong></span>
-        <div class="space-x-2">
+        <div class="ws434-admin-actions">
+<button id="ws433RefreshAdminBtn" type="button" onclick="ws433RefreshAdmin()" class="text-xs px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white font-bold rounded-xl shadow-md disabled:opacity-50"><i class="fa-solid fa-arrows-rotate mr-1"></i> รีเฟรชข้อมูล</button>
             <button onclick="toggleAdminModeView()" class="bg-purple-700 hover:bg-purple-600 text-white px-3 py-1 rounded-lg text-xs font-bold transition">
                 <i class="fa-solid fa-arrows-rotate mr-1"></i> <span id="toggleViewBtnText">สลับไปหน้า Admin</span>
             </button>
@@ -148,8 +243,22 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
         </div>
     </div>
 
+    <dialog id="ws434GuideLightbox" aria-labelledby="ws434GuideTitle" onkeydown="ws434GuideKeys(event)" onclick="if(event.target===this)ws434CloseGuide()" onclose="document.getElementById('ws434GuideImage').removeAttribute('src')">
+      <div class="ws434-guide-inner">
+        <header><h2 id="ws434GuideTitle"></h2><button type="button" aria-label="ปิดรูป" autofocus onclick="ws434CloseGuide()">×</button></header>
+        <div class="ws434-guide-stage"><button id="ws434GuidePrev" type="button" aria-label="รูปก่อนหน้า" onclick="ws434MoveGuide(-1)">❮</button><img id="ws434GuideImage" alt=""><button id="ws434GuideNext" type="button" aria-label="รูปถัดไป" onclick="ws434MoveGuide(1)">❯</button></div>
+        <p id="ws434GuideCount" aria-live="polite"></p>
+      </div>
+    </dialog>
+    <dialog id="ws433FaqDialog" aria-labelledby="ws433FaqTitle" class="ws429-faq bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-3xl border border-purple-200 shadow-2xl">
+      <div class="ws433-faq-head"><h2 id="ws433FaqTitle" class="font-bold text-lg text-purple-600 dark:text-purple-300">FAQ — คำถามที่พบบ่อย</h2><button type="button" autofocus aria-label="ปิด FAQ" onclick="ws433CloseFaq()" class="text-slate-500 hover:text-purple-600 p-2"><i class="fa-solid fa-xmark text-xl"></i></button></div>
+      <div class="ws433-faq-body"><div id="ws431FaqPublic"><details><summary>สั่งซื้อสินค้าอย่างไร?</summary><p>เลือกแอป เลือกแพ็กเกจ แล้วดำเนินการผ่านตะกร้า</p></details>
+            <details><summary>ตรวจสอบสถานะออเดอร์ได้ที่ไหน?</summary><p>ใช้เมนูเช็คสถานะออเดอร์จากเบราว์เซอร์ที่ใช้สั่งซื้อ</p></details>
+            <details><summary>ดูบัญชีชำระเงินได้ที่ไหน?</summary><p>กดปุ่มบัญชีชำระเงินบนหน้าเว็บไซต์</p></details>
+            <details><summary>ติดต่อร้านค้าได้อย่างไร?</summary><p>เลือกช่องทางติดต่อร้านค้าจากเมนูหลัก</p></details></div></div>
+    </dialog>
     <!-- NAVIGATION HEADER -->
-    <header class="bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border-b border-purple-100 dark:border-slate-700 sticky top-0 z-40">
+    <header id="ws435StoreHeader" class="bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border-b border-purple-100 dark:border-slate-700 sticky top-0 z-40">
         <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
             <div class="cursor-pointer flex items-center gap-3" onclick="navigateTo('home')">
                 <h1 id="topNavShopName" class="font-black text-xl tracking-wide bg-gradient-to-r from-purple-600 via-indigo-600 to-cyan-500 bg-clip-text text-transparent">WANDERER SHOP</h1>
@@ -166,13 +275,13 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
             </div>
 
             <div class="flex items-center gap-2">
-                <button onclick="openBankAccountsModal()" class="bg-emerald-50 hover:bg-emerald-100 dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-slate-600 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
+                <button id="ws435BankHeader" onclick="openBankAccountsModal()" class="bg-emerald-50 hover:bg-emerald-100 dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-slate-600 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
                     <i class="fa-solid fa-building-columns text-emerald-600 dark:text-emerald-400"></i>
                     <span class="hidden sm:inline">ดูบัญชีชำระเงินของร้าน</span>
                     <span class="sm:hidden">บัญชี</span>
                 </button>
 
-                <button onclick="openCartDrawer()" class="relative bg-purple-600 hover:bg-purple-700 text-white px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 shadow-md shadow-purple-200 dark:shadow-none transition">
+                <button id="ws435CartHeader" aria-label="ตะกร้าสินค้า" onclick="openCartDrawer()" class="relative bg-purple-600 hover:bg-purple-700 text-white px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 shadow-md shadow-purple-200 dark:shadow-none transition">
                     <i class="fa-solid fa-cart-shopping"></i>
                     <span>ตะกร้า</span>
                     <span id="cartBadgeCount" class="bg-cyan-400 text-slate-900 text-[10px] font-black px-1.5 py-0.2 rounded-full">0</span>
@@ -208,6 +317,8 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
                     <button onclick="openCustomerEntry(); toggleHamburgerDrawer(false)" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-700 flex items-center gap-3 text-slate-700 dark:text-slate-200">
                         <i class="fa-solid fa-user text-amber-500 w-5"></i> <span id="customerMenuLabel">เข้าสู่ระบบ - สมัครสมาชิก</span>
                     </button>
+                    <button type="button" onclick="ws433OpenFaq()" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-700 flex items-center gap-3 text-slate-700 dark:text-slate-200"><i class="fa-solid fa-circle-question text-purple-500 w-5"></i> FAQ — คำถามที่พบบ่อย</button>
+                    <button id="ws435BankMenu" type="button" onclick="toggleHamburgerDrawer(false); openBankAccountsModal()" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-700 flex items-center gap-3 text-slate-700 dark:text-slate-200"><i class="fa-solid fa-building-columns text-emerald-500 w-5"></i> บัญชีชำระเงินของร้าน</button>
                 </nav>
             </div>
             
@@ -330,7 +441,7 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
                         <i class="fa-solid fa-fire text-red-500 text-lg"></i>
                         <h3 class="text-lg font-bold">สินค้าขายดีประจำสัปดาห์</h3>
                     </div>
-                    <span class="text-[11px] text-purple-600 font-bold bg-purple-50 dark:bg-purple-900/30 px-2.5 py-1 rounded-full">📊 คำนวณอัตโนมัติ</span>
+                    <span class="text-[11px] text-purple-600 font-bold bg-purple-50 dark:bg-purple-900/30 px-2.5 py-1 rounded-full">📊 ยอดซื้อจริง 7 วันล่าสุด</span>
                 </div>
                 <div id="bestSellersGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
             </div>
@@ -353,8 +464,8 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
                     </div>
                 </div>
 
-                <div id="reviewsScrollViewport" tabindex="0" aria-label="รายการรีวิว เลื่อนขึ้นลงเพื่อดู" class="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-purple-100 dark:border-slate-700 shadow-sm h-64 overflow-y-auto relative">
-                    <div id="reviewsFloatingBox" class="review-scroll-container"></div>
+                <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-purple-100 dark:border-slate-700 shadow-sm h-64 overflow-hidden relative">
+                    <div id="reviewsFloatingBox" class="review-scroll-container custom-scrollbar" tabindex="0" role="region" aria-label="รีวิวลูกค้า เลื่อนขึ้นลงได้"></div>
                 </div>
             </div>
         </div>
@@ -373,7 +484,7 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
           <div id="storeGuideSteps" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
           <section class="border border-purple-200 rounded-3xl p-5 bg-white dark:bg-slate-800 space-y-3">
             <h3 class="font-bold text-purple-700 dark:text-purple-300">🖼️ รูปตัวอย่างการใช้งาน</h3>
-            <p class="text-xs text-slate-500">คลิกรูปเพื่อขยายดูขนาดเต็ม</p>
+            <p class="text-xs text-slate-500">กดลูกศรซ้าย–ขวาเพื่อเปลี่ยนรูป หรือกดที่รูปเพื่อดูขนาดเต็ม</p>
             <div id="storeGuideGallery" class="space-y-4"></div>
           </section>
         </section>
@@ -463,7 +574,7 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
 
         <!-- VIEW 4: ADMIN PANEL -->
         <div id="viewAdmin" class="hidden space-y-6">
-            <div class="bg-slate-900 text-white p-5 rounded-3xl shadow-xl flex justify-between items-center">
+            <div class="ws434-admin-header bg-slate-900 text-white p-5 rounded-3xl shadow-xl flex justify-between items-center">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-2xl bg-purple-600 flex items-center justify-center text-xl font-bold">
                         <i class="fa-solid fa-user-shield"></i>
@@ -473,28 +584,66 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
                         <p class="text-[11px] text-slate-400">ระบบจัดการหลังร้านและสต็อกสินค้าศูนย์กลาง</p>
                     </div>
                 </div>
-                <button onclick="toggleAdminModeView()" class="text-xs px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl shadow-md transition">
-                    <i class="fa-solid fa-shop mr-1"></i> กลับหน้าร้านค้า
-                </button>
+                <div id="ws434AdminControls" class="min-w-0"></div>
             </div>
 
-            <div class="flex flex-wrap gap-2 bg-white dark:bg-slate-800 p-2 rounded-2xl border border-purple-100 dark:border-slate-700 shadow-sm">
-                <button onclick="switchAdminTab('dashboard-orders')" id="adminTabBtn-dashboard-orders" class="px-4 py-2 text-xs font-bold rounded-xl transition">📊 แดชบอร์ด & ออเดอร์</button>
-                <button onclick="switchAdminTab('products')" id="adminTabBtn-products" class="px-4 py-2 text-xs font-bold rounded-xl transition">🗂️ จัดการสินค้า & แพ็กเกจ</button>
-                <button onclick="switchAdminTab('points')" id="adminTabBtn-points" class="px-4 py-2 text-xs font-bold rounded-xl transition">⭐ สะสมแต้ม & ของรางวัล</button>
-                 <button onclick="switchAdminTab('promotions')" id="adminTabBtn-promotions" class="px-4 py-2 text-xs font-bold rounded-xl transition">🎁 โปรโมชั่น</button>
-                <button onclick="switchAdminTab('bank-accounts')" id="adminTabBtn-bank-accounts" class="px-4 py-2 text-xs font-bold rounded-xl transition">🏦 บัญชีชำระเงิน</button>
-                <button onclick="switchAdminTab('form-templates')" id="adminTabBtn-form-templates" class="px-4 py-2 text-xs font-bold rounded-xl transition">📝 แบบฟอร์มส่งงาน & สั่งซื้อ LINE</button>
-                <button onclick="switchAdminTab('feedbacks')" id="adminTabBtn-feedbacks" class="px-4 py-2 text-xs font-bold rounded-xl transition">💡 ข้อเสนอแนะ & รีวิว</button>
-                <button onclick="switchAdminTab('settings-store')" id="adminTabBtn-settings-store" class="px-4 py-2 text-xs font-bold rounded-xl transition">⚙️ ตั้งค่าร้าน / แบนเนอร์ / ป๊อปอัป</button>
-                <button onclick="switchAdminTab('floating-decorations')" id="adminTabBtn-floating-decorations" class="px-4 py-2 text-xs font-bold rounded-xl transition">✨ รูปลอย / สติกเกอร์</button>
-                <button onclick="switchAdminTab('website-integrations')" id="adminTabBtn-website-integrations" class="px-4 py-2 text-xs font-bold rounded-xl transition">🧩 เว็บสำเร็จรูป & การเชื่อมต่อ</button>
-                <button onclick="switchAdminTab('store-guide')" id="adminTabBtn-store-guide" class="px-4 py-2 text-xs font-bold rounded-xl transition">📖 วิธีใช้งานเว็บ</button>
-                <button onclick="switchAdminTab('website-theme')" id="adminTabBtn-website-theme" class="px-4 py-2 text-xs font-bold rounded-xl transition">🎨 สีเว็บ / ตัวอักษร / การ์ด</button>
-            </div>
-
+            <nav id="ws429Sidebar" aria-label="เมนูหลังบ้าน" class="gap-2 bg-white dark:bg-slate-800 p-2 rounded-2xl border border-purple-100 dark:border-slate-700 shadow-sm">
+                <details class="ws429-nav-group" open>
+                    <summary><span aria-hidden="true">📊</span><span>ภาพรวมและออเดอร์</span><span class="ws429-nav-arrow" aria-hidden="true"></span></summary>
+                    <div class="ws429-nav-children">
+                        <button onclick="switchAdminTab('dashboard-orders')" id="adminTabBtn-dashboard-orders" class="px-4 py-2 text-xs font-bold rounded-xl transition">📊 แดชบอร์ด & ออเดอร์</button>
+                        <button onclick="switchAdminTab('analytics')" id="adminTabBtn-analytics" class="px-4 py-2 text-xs font-bold rounded-xl">📈 สถิติการเข้าชม</button>
+                    </div>
+                </details>
+                <details class="ws429-nav-group">
+                    <summary><span aria-hidden="true">📦</span><span>สินค้าและการตลาด</span><span class="ws429-nav-arrow" aria-hidden="true"></span></summary>
+                    <div class="ws429-nav-children">
+                        <button onclick="switchAdminTab('products')" id="adminTabBtn-products" class="px-4 py-2 text-xs font-bold rounded-xl transition">🗂️ จัดการสินค้า & แพ็กเกจ</button>
+                        <button onclick="switchAdminTab('points')" id="adminTabBtn-points" class="px-4 py-2 text-xs font-bold rounded-xl transition">⭐ สะสมแต้ม & ของรางวัล</button>
+                        <button onclick="switchAdminTab('promotions')" id="adminTabBtn-promotions" class="px-4 py-2 text-xs font-bold rounded-xl transition">🎁 โปรโมชั่น</button>
+                    </div>
+                </details>
+                <details class="ws429-nav-group">
+                    <summary><span aria-hidden="true">💳</span><span>การเงินและบริการลูกค้า</span><span class="ws429-nav-arrow" aria-hidden="true"></span></summary>
+                    <div class="ws429-nav-children">
+                        <button onclick="switchAdminTab('bank-accounts')" id="adminTabBtn-bank-accounts" class="px-4 py-2 text-xs font-bold rounded-xl transition">🏦 บัญชีชำระเงิน</button>
+                        <button onclick="switchAdminTab('form-templates')" id="adminTabBtn-form-templates" class="px-4 py-2 text-xs font-bold rounded-xl transition">📝 แบบฟอร์มส่งงาน & สั่งซื้อ LINE</button>
+                        <button onclick="switchAdminTab('feedbacks')" id="adminTabBtn-feedbacks" class="px-4 py-2 text-xs font-bold rounded-xl transition">💡 ข้อเสนอแนะ & รีวิว</button>
+                    </div>
+                </details>
+                <details class="ws429-nav-group">
+                    <summary><span aria-hidden="true">🏪</span><span>จัดการหน้าร้าน</span><span class="ws429-nav-arrow" aria-hidden="true"></span></summary>
+                    <div class="ws429-nav-children">
+                        <button onclick="switchAdminTab('settings-store')" id="adminTabBtn-settings-store" class="px-4 py-2 text-xs font-bold rounded-xl transition">⚙️ ตั้งค่าร้าน / แบนเนอร์ / ป๊อปอัป</button>
+                        <button onclick="switchAdminTab('store-guide')" id="adminTabBtn-store-guide" class="px-4 py-2 text-xs font-bold rounded-xl transition">📖 วิธีใช้งานเว็บ</button>
+                        <button onclick="switchAdminTab('faq')" id="adminTabBtn-faq" class="px-4 py-2 text-xs font-bold rounded-xl transition">❓ FAQ — คำถามที่พบบ่อย</button>
+                        <button onclick="switchAdminTab('floating-decorations')" id="adminTabBtn-floating-decorations" class="px-4 py-2 text-xs font-bold rounded-xl transition">✨ รูปลอย / สติกเกอร์</button>
+                        <button onclick="switchAdminTab('website-theme')" id="adminTabBtn-website-theme" class="px-4 py-2 text-xs font-bold rounded-xl transition">🎨 สีเว็บ / ตัวอักษร / การ์ด</button>
+                    </div>
+                </details>
+                <details class="ws429-nav-group">
+                    <summary><span aria-hidden="true">⚙️</span><span>การตั้งค่าระบบ</span><span class="ws429-nav-arrow" aria-hidden="true"></span></summary>
+                    <div class="ws429-nav-children">
+                        <button onclick="switchAdminTab('website-integrations')" id="adminTabBtn-website-integrations" class="px-4 py-2 text-xs font-bold rounded-xl transition">🧩 เว็บสำเร็จรูป & การเชื่อมต่อ</button>
+                    </div>
+                </details>
+            </nav>
+            <section id="adminTab-faq" class="hidden space-y-4">
+              <div class="bg-white dark:bg-slate-800 rounded-2xl border p-4 space-y-4">
+                <h3 class="font-bold text-lg">จัดการ FAQ — คำถามที่พบบ่อย</h3>
+                <p class="text-xs text-slate-500">เพิ่ม แก้ไข ลบ และจัดลำดับคำถาม ข้อมูลที่บันทึกจะเผยแพร่บนหน้าร้าน ห้ามใส่ข้อมูลส่วนตัวหรือรหัสผ่าน</p>
+                <div id="ws431FaqStatus" role="status" class="text-sm break-words"></div>
+                <fieldset id="ws431FaqFields" disabled class="space-y-3">
+                  <div id="ws431FaqEditor" class="space-y-3"></div>
+                  <div class="flex flex-wrap gap-2"><button type="button" onclick="ws431FaqAdd()" class="px-3 py-2 rounded-xl border text-sm">+ เพิ่มคำถาม</button><button type="button" onclick="ws431FaqSave()" class="bg-purple-600 text-white px-4 py-2 rounded-xl text-sm font-bold">บันทึก FAQ</button></div>
+                </fieldset>
+                <button type="button" onclick="ws431FaqLoadAdmin()" class="text-purple-600 text-sm">โหลดข้อมูลใหม่</button>
+              </div>
+            </section>
+            <section id="adminTab-analytics" class="hidden space-y-4"><div id="ws429Analytics" class="bg-white dark:bg-slate-800 p-4 rounded-2xl border"><h3 class="font-bold">สถิติการเข้าชม 30 วันล่าสุด (เวลาไทย)</h3><button class="text-purple-600 text-sm" onclick="ws429LoadAnalytics()">รีเฟรช</button><div id="ws429Chart" class="mt-4 overflow-x-auto">ยังไม่ได้โหลดข้อมูล</div></div></section>
             <!-- TAB 1: DASHBOARD & ORDERS -->
             <div id="adminTab-dashboard-orders" class="space-y-6">
+                <button type="button" onclick="switchAdminTab('analytics')" class="text-purple-600 font-bold text-sm">📈 ดูกราฟการเข้าชมรายชั่วโมงและหมวดหมู่</button>
                 <div class="grid grid-cols-2 sm:grid-cols-5 gap-4">
                     <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl border border-purple-100 dark:border-slate-700 shadow-sm">
                         <span class="text-xs text-slate-400 font-medium">ยอดขายรวม</span>
@@ -555,6 +704,7 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
                             </thead>
                             <tbody id="adminOrdersTableBody" class="divide-y divide-slate-100 dark:divide-slate-700"></tbody>
                         </table>
+                        <div id="ws429Pager" class="flex flex-wrap gap-3 items-center justify-center p-3 text-xs" aria-live="polite"></div>
                     </div>
                 </div>
             <div class="bg-white dark:bg-slate-800 rounded-2xl border p-5 space-y-3 mt-5"><h3 class="font-bold">🧾 นโยบายเก็บรูปสลิปออเดอร์</h3>                <div class="border-t pt-3 space-y-2"><h4 class="font-semibold">🧾 จัดการลบรูปสลิป</h4><label class="flex gap-2"><input id="v2Delete" type="checkbox" checked> เปิดลบอัตโนมัติ</label><label class="block">เก็บรูป (วัน) <input id="v2Days" type="number" min="1" max="365" value="3" class="border p-2 rounded-lg w-28"></label></div><button type="button" onclick="v2SaveSlipPolicy()" class="bg-emerald-600 text-white rounded-lg px-4 py-2 text-sm font-bold">บันทึกนโยบายลบรูปสลิป</button></div>
@@ -581,7 +731,7 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
                             <option value="">แสดงทุกหมวดหมู่</option>
                         </select>
                     </div>
-                    <div id="adminProductsTreeView" class="space-y-6"></div>
+                    <button type="button" onclick="switchAdminTab('analytics')" class="text-purple-600 text-xs font-bold">📊 ดูสถิติแยกตามหมวดหมู่</button><div id="adminProductsTreeView" class="space-y-6"></div>
                 </div>
             </div>
 
@@ -1100,7 +1250,6 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
                     บันทึกการตั้งค่าร้านค้า แบนเนอร์ และป๊อปอัปทั้งหมด
                 </button>
             </div>
-        </div>
 
         <div id="adminTab-floating-decorations" class="hidden space-y-6 max-w-3xl">
             <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl border border-purple-100 dark:border-slate-700 shadow-sm space-y-4">
@@ -1142,6 +1291,7 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
             </div>
         </div>
 
+        </div>
     </main>
 
 
@@ -1229,7 +1379,7 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
     <!-- ADD REVIEW MODAL -->
     <div id="addReviewModal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4">
         <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeAddReviewModal()"></div>
-        <div class="relative bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+        <div class="relative bg-white dark:bg-slate-800 rounded-3xl max-w-lg w-full max-h-[calc(100dvh-2rem)] overflow-y-auto p-6 shadow-2xl space-y-4">
             <div class="flex justify-between items-center border-b pb-2">
                 <h3 class="font-bold text-sm text-purple-600 flex items-center gap-2"><i class="fa-solid fa-star text-amber-400"></i> เขียนรีวิว Wanderer_shop</h3>
                 <button onclick="closeAddReviewModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
@@ -1263,21 +1413,19 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
                     <textarea id="reviewTextInput" required rows="3" placeholder="ความประทับใจ การบริการ สินค้าจัดส่งไว..." class="w-full px-3 py-2 border rounded-xl dark:bg-slate-900"></textarea>
                 </div>
 
-                <!-- WANDERER_REVIEW_FOUR_VISIBLE_UPLOADS_V419_20261122 -->
-            <!-- WANDERER_V420_STATS_REVIEW_SYNC_20261122 -->
                 <fieldset class="rounded-xl border border-purple-200 dark:border-purple-800 p-3 space-y-2">
                     <legend class="font-bold px-1">🖼 แนบรูปรีวิว (สูงสุด 4 รูป)</legend>
                     <p class="text-[11px] text-slate-500">เลือกได้ทีละช่อง สูงสุดช่องละ 1 รูป · ต้นฉบับไม่เกิน 6 MB/รูป · ระบบจะย่อให้อัตโนมัติก่อนส่ง</p>
                     <div class="grid grid-cols-2 gap-2">
-                        <label class="block text-[11px] font-semibold">รูปที่ 1 <input id="reviewImageInput1" type="file" accept="image/png,image/jpeg,image/webp" onchange="reviewUpdateSelectedImages()" class="block w-full mt-1 text-[10px]" /></label>
-                        <label class="block text-[11px] font-semibold">รูปที่ 2 <input id="reviewImageInput2" type="file" accept="image/png,image/jpeg,image/webp" onchange="reviewUpdateSelectedImages()" class="block w-full mt-1 text-[10px]" /></label>
-                        <label class="block text-[11px] font-semibold">รูปที่ 3 <input id="reviewImageInput3" type="file" accept="image/png,image/jpeg,image/webp" onchange="reviewUpdateSelectedImages()" class="block w-full mt-1 text-[10px]" /></label>
-                        <label class="block text-[11px] font-semibold">รูปที่ 4 <input id="reviewImageInput4" type="file" accept="image/png,image/jpeg,image/webp" onchange="reviewUpdateSelectedImages()" class="block w-full mt-1 text-[10px]" /></label>
+                        <label class="block text-[11px] font-semibold">รูปที่ 1 <input id="reviewImageInput1" type="file" accept="image/png,image/jpeg,image/webp" onchange="reviewUpdateSelectedImages()" class="block w-full min-w-0 mt-1 text-[10px]" /></label>
+                        <label class="block text-[11px] font-semibold">รูปที่ 2 <input id="reviewImageInput2" type="file" accept="image/png,image/jpeg,image/webp" onchange="reviewUpdateSelectedImages()" class="block w-full min-w-0 mt-1 text-[10px]" /></label>
+                        <label class="block text-[11px] font-semibold">รูปที่ 3 <input id="reviewImageInput3" type="file" accept="image/png,image/jpeg,image/webp" onchange="reviewUpdateSelectedImages()" class="block w-full min-w-0 mt-1 text-[10px]" /></label>
+                        <label class="block text-[11px] font-semibold">รูปที่ 4 <input id="reviewImageInput4" type="file" accept="image/png,image/jpeg,image/webp" onchange="reviewUpdateSelectedImages()" class="block w-full min-w-0 mt-1 text-[10px]" /></label>
                     </div>
-                    <div id="reviewSelectedImages" class="text-[11px] text-slate-500" aria-live="polite">ยังไม่ได้เลือกรูป</div>
+                    <div id="reviewSelectedImages" class="text-[11px] text-slate-500" aria-live="polite">เลือกแล้ว 0/4 รูป</div>
                     <div id="reviewSelectedPreviews" class="grid grid-cols-4 gap-2" aria-label="ตัวอย่างรูปที่เลือก"></div>
                 </fieldset>
-                <p class="text-[10px] text-slate-500">เลือกได้ 1–4 รูปต่อรีวิว · บีบอัดอัตโนมัติก่อนส่งเพื่อประหยัดพื้นที่ · รูปรีวิวจะเก็บไว้จนกว่าแอดมินจะลบรีวิว</p>
+                <p class="text-[10px] text-slate-500">เลือกได้ 0–4 รูปต่อรีวิว · บีบอัดอัตโนมัติก่อนส่งเพื่อประหยัดพื้นที่ · รูปรีวิวจะเก็บไว้จนกว่าแอดมินจะลบรีวิว</p>
                 <button type="submit" class="w-full py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl shadow-md transition">
                     โพสต์รีวิว
                 </button>
@@ -2056,6 +2204,7 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
         };
 
         let appState = JSON.parse(localStorage.getItem('wanderer_shop_state')) || defaultState;
+        appState.pendingCustomerRequirements = {};
         appState.orders = []; // Fetch private orders from the server after authorization.
 
         // Remove specifically identified stale demo records (cat-3/app-1) and their dependent packages.
@@ -2106,7 +2255,7 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
                 ? appState.formTemplates.customerRequirementTemplates
                 : JSON.parse(JSON.stringify(defaultState.formTemplates.customerRequirementTemplates));
         // Persist the removal of legacy seeded demo services and their generated catalog rows.
-        try { syncWebsiteServicesToCatalog(); localStorage.setItem('wanderer_shop_state', JSON.stringify(appState)); } catch (e) { console.warn('Catalog cleanup persistence skipped', e); }
+        try { syncWebsiteServicesToCatalog(); localStorage.setItem('wanderer_shop_state', JSON.stringify({...appState,orders:[],pendingCustomerRequirements:{},formTemplates:{...appState.formTemplates,deliveryTemplates:{}},isAdminLoggedIn:false,adminUser:''})); } catch (e) { console.warn('Catalog cleanup persistence skipped', e); }
 
         function ensureCustomerRequirementTemplates() {
             if (!Array.isArray(appState.formTemplates.customerRequirementTemplates)) {
@@ -2222,12 +2371,12 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
             }, 1200);
         }
         let storageWarningShown = false;
-        function saveLocalCatalogCache(){const cache={...appState,orders:[],isAdminLoggedIn:false,adminUser:''};localStorage.setItem('wanderer_shop_state',JSON.stringify(cache,(key,value)=>typeof value==='string'&&/^data:image\//i.test(value)?'':value));}
+        function saveLocalCatalogCache(){const cache={...appState,orders:[],pendingCustomerRequirements:{},formTemplates:{...appState.formTemplates,deliveryTemplates:{}},isAdminLoggedIn:false,adminUser:''};localStorage.setItem('wanderer_shop_state',JSON.stringify(cache,(key,value)=>typeof value==='string'&&/^data:image\//i.test(value)?'':value));}
         function saveState() {
             // Local browser cache only. Cloudflare D1 is the authoritative data store.
             // Never persist embedded image bytes in localStorage.
             try {
-                const cacheState = JSON.parse(JSON.stringify({...appState,orders:[],isAdminLoggedIn:false,adminUser:''}, (key, value) => {
+                const cacheState = JSON.parse(JSON.stringify({...appState,orders:[],pendingCustomerRequirements:{},formTemplates:{...appState.formTemplates,deliveryTemplates:{}},isAdminLoggedIn:false,adminUser:''}, (key, value) => {
                     if (typeof value === 'string' && /^data:image\//i.test(value)) return '';
                     return value;
                 }));
@@ -2336,6 +2485,34 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
           {title:'4. ตรวจสถานะและรับสินค้า',text:'เก็บเลขออเดอร์เพื่อตรวจสถานะและรับสินค้า'}
         ],gallery:[]};
         let guideAdminDraft=null;
+        let ws434GuideImages=[],ws434GuideIndex=0;
+        function ws437RenderInlineGuide(){
+          const item=ws434GuideImages[ws434GuideIndex],root=document.getElementById('storeGuideGallery');
+          if(!item||!root)return;
+          const title=root.querySelector('#ws437GuideTitle'),image=root.querySelector('#ws437GuideImage');if(!title||!image)return;
+          title.textContent=item.title||'รูปตัวอย่าง';image.alt=item.title||'รูปตัวอย่าง';image.src=item.imageUrl;
+          root.querySelector('#ws437GuideCount').textContent=`${ws434GuideIndex+1} / ${ws434GuideImages.length}`;
+          root.querySelector('#ws437GuidePrev').disabled=ws434GuideIndex===0;
+          root.querySelector('#ws437GuideNext').disabled=ws434GuideIndex===ws434GuideImages.length-1;
+          root.querySelector('#ws437GuideTrigger').setAttribute('aria-label','ขยายรูป '+image.alt);
+        }
+        function ws437MoveInlineGuide(delta){const next=ws434GuideIndex+delta;if(next<0||next>=ws434GuideImages.length)return;ws434GuideIndex=next;ws437RenderInlineGuide();}
+        function ws434RenderGuide(){
+          const item=ws434GuideImages[ws434GuideIndex];if(!item)return;
+          document.getElementById('ws434GuideTitle').textContent=item.title||'รูปตัวอย่าง';
+          const img=document.getElementById('ws434GuideImage');img.alt=item.title||'รูปตัวอย่าง';img.src=item.imageUrl;
+          document.getElementById('ws434GuideCount').textContent=`${ws434GuideIndex+1} / ${ws434GuideImages.length}`;
+          document.getElementById('ws434GuidePrev').disabled=ws434GuideIndex===0;
+          document.getElementById('ws434GuideNext').disabled=ws434GuideIndex===ws434GuideImages.length-1;
+        }
+        function ws434OpenGuide(index){
+          if(!ws434GuideImages[index])return;ws434GuideIndex=index;ws434RenderGuide();
+          const dialog=document.getElementById('ws434GuideLightbox');if(!dialog.open)dialog.showModal();
+        }
+        function ws434MoveGuide(delta){const next=ws434GuideIndex+delta;if(next<0||next>=ws434GuideImages.length)return;ws434GuideIndex=next;ws434RenderGuide();ws437RenderInlineGuide();}
+        function ws434CloseGuide(){const d=document.getElementById('ws434GuideLightbox');if(d.open)d.close();}
+        function ws434GuideKeys(e){if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();ws434MoveGuide(e.key==='ArrowLeft'?-1:1);}}
+
         async function loadShopStats(){
           const fields=[['shopStatPurchase','soldOrders'],['shopStatVisitors','visitors'],['shopStatSold','availablePackages']];
           try {
@@ -2371,17 +2548,17 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
               const p=document.createElement('p');p.className='text-sm text-slate-600 dark:text-slate-300 whitespace-pre-line mt-2';p.textContent=step.text||'';
               card.append(h,p);stepsRoot.append(card);
             }
-            const gallery=Array.isArray(g.gallery)?g.gallery:[];
+            const gallery=(Array.isArray(g.gallery)?g.gallery:[]).filter(item=>item&&/^https:\/\//i.test(String(item.imageUrl||'')));
+            ws434GuideImages=gallery;
             if(!gallery.length){galleryRoot.textContent='ยังไม่มีรูปตัวอย่าง แอดมินสามารถเพิ่มได้ในแท็บ 📖 วิธีใช้งานเว็บ';return;}
-            for(const item of gallery){
-              if(!/^https:\/\//i.test(String(item.imageUrl||'')))continue;
-              const wrap=document.createElement('div');wrap.className='space-y-2';
-              const title=document.createElement('h4');title.className='font-bold text-sm';title.textContent=item.title||'รูปตัวอย่าง';
-              const image=document.createElement('img');image.src=item.imageUrl;image.alt=item.title||'ตัวอย่างการใช้งาน';
-              image.loading='lazy';image.className='w-full h-auto max-h-[900px] object-contain rounded-xl border cursor-zoom-in';
-              image.onclick=()=>openFullImageViewer(image.src);
-              wrap.append(title,image);galleryRoot.append(wrap);
-            }
+            ws434GuideIndex=0;
+            galleryRoot.innerHTML=`<h4 id="ws437GuideTitle" class="font-bold text-center text-purple-700 dark:text-purple-300 break-words" aria-live="polite"></h4>
+              <div class="ws437-guide-stage"><button id="ws437GuidePrev" class="ws437-guide-nav" type="button" aria-label="รูปก่อนหน้า">❮</button><button id="ws437GuideTrigger" class="ws437-guide-trigger" type="button"><img id="ws437GuideImage" alt="" loading="lazy"></button><button id="ws437GuideNext" class="ws437-guide-nav" type="button" aria-label="รูปถัดไป">❯</button></div>
+              <p id="ws437GuideCount" class="text-center text-sm text-slate-500" aria-live="polite"></p><p class="text-center text-xs text-slate-500">กดที่รูปเพื่อขยาย</p>`;
+            galleryRoot.querySelector('#ws437GuidePrev').onclick=()=>ws437MoveInlineGuide(-1);
+            galleryRoot.querySelector('#ws437GuideNext').onclick=()=>ws437MoveInlineGuide(1);
+            galleryRoot.querySelector('#ws437GuideTrigger').onclick=()=>ws434OpenGuide(ws434GuideIndex);
+            ws437RenderInlineGuide();
           }catch(e){stepsRoot.textContent='ไม่สามารถโหลดคู่มือ: '+e.message;}
         }
         async function loadStoreGuideAdmin(){
@@ -2441,6 +2618,17 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
 
         // Navigation
         function navigateTo(view, param = null) {
+            document.body.classList.toggle('ws429-admin',view==='admin'&&appState.isAdminLoggedIn);
+            const inAdmin=view==='admin'&&appState.isAdminLoggedIn;
+            const ribbon=document.getElementById('adminRibbon');
+            const target=document.getElementById(inAdmin?'ws434AdminControls':'ws434RibbonHome');
+            if(ribbon&&target&&ribbon.parentElement!==target)target.appendChild(ribbon);
+            const toggle=document.getElementById('toggleViewBtnText');if(toggle)toggle.textContent=inAdmin?'กลับหน้าร้านค้า':'สลับไปหน้า Admin';
+            if(document.getElementById('ws434GuideLightbox')?.open)ws434CloseGuide();
+            if(view==='admin'&&appState.isAdminLoggedIn){toggleHamburgerDrawer(false);}
+            if(view==='app-detail'){const cat=appState.apps.find(a=>String(a.id)===String(param))?.categoryId;if(cat)ws429Visit(cat);}
+
+            if(document.getElementById('ws433FaqDialog')?.open) ws433CloseFaq();
             if(view !== 'website-services') closeWebsiteReadyPopup();
             document.getElementById('viewStoreGuide')?.classList.add('hidden');
             document.getElementById('viewHome').classList.add('hidden');
@@ -2457,6 +2645,7 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
                 renderCategories();
                 renderApps();
                 renderWebsiteService();
+                ws431FaqLoadPublic();
             } else if (view === 'store-guide') {
                 document.getElementById('viewStoreGuide').classList.remove('hidden');
                 // Guide has its own always-visible back button inside viewStoreGuide.
@@ -2544,6 +2733,7 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
 
         function filterCategory(catId) {
             appState.currentSelectedCategory = catId;
+            if(catId!=='ALL')ws429Visit(catId);
             renderCategories();
             if (document.getElementById('searchInput')?.value.trim()) handleGlobalSearch(); else renderApps();
             renderComboPromotions();
@@ -2568,6 +2758,16 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
             }
         }
 
+        var ws429Page=1,ws429Filter='';
+        function ws429ImageUrl(v){return /^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(String(v||''))?v:safeUrl(v);}
+        function ws429Card(a){
+            const prices=(appState.packages||[]).filter(p=>String(p.appId)===String(a.id)&&isPackageAvailableForPurchase(p)&&p.active!==false&&p.isActive!==false&&p.price!==null&&p.price!==''&&Number.isFinite(Number(p.price))&&Number(p.price)>=0).map(p=>Number(p.price));
+            const price=prices.length?'฿'+Math.min(...prices).toLocaleString('th-TH'):'ยังไม่มีแพ็กเกจ';
+            return `<article class="ws429-card relative shrink-0 w-44 sm:w-48 md:w-52 bg-white dark:bg-slate-800 rounded-3xl p-4 border border-purple-100 dark:border-slate-700 shadow-sm"><div class="ws433-logo"><img src="${escapeHtml((/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(String(a.iconUrl||''))?a.iconUrl:safeUrl(a.iconUrl)))}" alt="" loading="lazy"></div><h4 class="font-bold text-sm">${escapeHtml(cleanPublicLabel(a.name)||'สินค้า')}</h4><p class="text-xs text-slate-500 break-words">${escapeHtml(cleanPublicLabel(a.description||''))}</p><div class="ws429-price"><p class="text-xs text-slate-500">ราคาเริ่มต้น</p><strong class="text-purple-600 text-lg">${price}</strong></div><button type="button" data-ws429-app="${escapeHtml(a.id)}" class="w-full bg-purple-600 text-white rounded-xl py-2 text-xs font-bold">ดูแพ็กเกจ</button></article>`;
+        }
+        function ws429BindCards(grid){grid.querySelectorAll('[data-ws429-app]').forEach(b=>b.onclick=()=>navigateTo('app-detail',b.dataset.ws429App));}
+        function ws429Visit(category){if(appState.isAdminLoggedIn||sessionStorage.getItem('wanderer_admin_session'))return;try{const key='ws429-visit:'+String(category||'')+':'+Math.floor(Date.now()/3600000);if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,'1');centralRequest('/analytics/visit','POST',{categoryId:category==null?null:String(category)}).catch(()=>sessionStorage.removeItem(key));}catch{}}
+        async function ws429LoadAnalytics(){const root=document.getElementById('ws429Chart');if(!root||!appState.isAdminLoggedIn)return;root.textContent='กำลังโหลด...';try{const data=await centralRequest('/admin/analytics');if(!appState.isAdminLoggedIn)return;root.replaceChildren();const title=document.createElement('p');title.textContent='จำนวนการเข้าชมรายชั่วโมง (ไม่ใช่จำนวนคนไม่ซ้ำ)';root.append(title);const bars=document.createElement('div');bars.className='ws429-bars';const max=Math.max(1,...data.hours);data.hours.forEach((n,i)=>{const col=document.createElement('div');col.className='text-center text-[10px]';const value=document.createElement('div');value.textContent=n;const bar=document.createElement('div');bar.className='ws429-bar';bar.style.height=(n/max*130)+'px';const lab=document.createElement('div');lab.textContent=String(i).padStart(2,'0');col.append(value,bar,lab);bars.append(col);});root.append(bars);const heading=document.createElement('h4');heading.className='font-bold mt-5';heading.textContent='การเข้าชมแยกตามหมวดหมู่';root.append(heading);for(const c of data.categories){const row=document.createElement('div');row.className='flex justify-between border-b py-2 text-sm';const name=document.createElement('span');name.textContent=c.name;const n=document.createElement('strong');n.textContent=c.count;row.append(name,n);root.append(row);}if(!data.hours.some(Boolean)&&!data.categories.length){const empty=document.createElement('p');empty.textContent='ยังไม่มีข้อมูลใหม่หลังติดตั้ง';root.append(empty);}}catch(e){root.textContent='โหลดสถิติไม่สำเร็จ: '+e.message;}}
         function renderApps() {
             const grid = document.getElementById('appsGrid');
             // Google Sheets อาจมีหนึ่งแถวต่อแพ็กเกจ ทำให้ชื่อแอปเดียวกันถูกนำเข้าเป็นหลาย record
@@ -2590,50 +2790,36 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
 
             document.getElementById('appCountBadge').innerText = `${filtered.length} แอป`;
 
-            grid.innerHTML = filtered.map(app => `
-                <div onclick="navigateTo('app-detail', '${app.id}')" class="relative shrink-0 w-40 sm:w-48 md:w-52 bg-white dark:bg-slate-800 rounded-3xl p-4 border border-purple-100 dark:border-slate-700/80 shadow-sm hover:shadow-md hover:-translate-y-1 transition cursor-pointer flex flex-col justify-between">
-                    <div class="absolute top-3 right-3 z-10">
-                        <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-slate-100/95 dark:bg-slate-700/95 border border-slate-200 dark:border-slate-600 text-[9px] font-bold text-slate-600 dark:text-slate-200 shadow-sm">
-                            <i class="${getOsIcon(app.osType) === 'fa-android' ? 'fa-brands' : 'fa-solid'} ${getOsIcon(app.osType)}"></i>
-                            ${getOsLabel(app.osType)}
-                        </span>
-                    </div>
-                    <div class="pt-1">
-                        <img src="${app.iconUrl}" class="w-14 h-14 rounded-2xl mx-auto mb-3 object-cover shadow-sm">
-                        <h4 class="font-bold text-xs text-center text-slate-800 dark:text-slate-100 line-clamp-1">${escapeHtml(cleanPublicLabel(app.name) || 'สินค้า')}</h4>
-                        <p class="text-[10px] text-slate-400 text-center line-clamp-2 mt-1">${escapeHtml(cleanPublicLabel(app.description || ''))}</p>
-                    </div>
-                    <button type="button" class="mt-3 w-full py-1.5 bg-purple-50 dark:bg-slate-700 hover:bg-purple-600 hover:text-white text-purple-600 dark:text-purple-300 font-bold text-[11px] rounded-xl transition">
-                        เลือกแพ็กเกจ
-                    </button>
-                </div>
-            `).join('');
+            grid.innerHTML = filtered.map(ws429Card).join('');
+            ws429BindCards(grid);
 
             renderBestSellers();
             renderReviews();
             renderComboPromotions();
         }
 
-        async function renderBestSellers() {
-            const grid = document.getElementById('bestSellersGrid');
-            if (!grid) return;
-            grid.textContent = 'กำลังโหลดสินค้าขายดีจากออเดอร์ที่ส่งสำเร็จ...';
-            try {
-                const result = await centralRequest('/store-best-sellers');
-                const ranked = (result.apps || []).map(x => ({app:appState.apps.find(a => String(a.id)===String(x.appId)),units:Number(x.units||0)}))
-                  .filter(x=>x.app&&!x.app._websiteServiceId&&x.units>0).slice(0,3);
+        let ws431BestCache=null,ws431BestLoadedAt=0,ws431BestPending=null;
+        function renderBestSellers() {
+            const grid=document.getElementById('bestSellersGrid'); if(!grid)return;
+            const draw=()=>{
+                if(!ws431BestCache)return;
+                const apps=(appState.apps||[]).filter(a=>!a._websiteServiceId&&!String(a.id).startsWith('app-websvc-')&&isAppAvailableForDisplay(a));
+                const top=ws431BestCache.map(x=>({app:apps.find(a=>String(a.id)===String(x.appId)),units:x.units})).filter(x=>x.app&&x.units>0).slice(0,3);
                 grid.replaceChildren();
-                if (!ranked.length) { grid.textContent='ยังไม่มีสินค้าที่ส่งสำเร็จใน 7 วันล่าสุด'; return; }
-                for(const {app,units} of ranked){
-                  const button=document.createElement('button');button.type='button';button.className='flex items-center gap-3 text-left border border-purple-200 rounded-2xl bg-white dark:bg-slate-800 p-3 hover:shadow-md';
-                  button.onclick=()=>navigateTo('app-detail',String(app.id));
-                  const img=document.createElement('img');img.src=app.iconUrl||'';img.alt='';img.className='w-12 h-12 rounded-xl object-cover';
-                  const info=document.createElement('div');info.className='min-w-0';
-                  const title=document.createElement('div');title.textContent=String(app.name||'');title.className='text-sm font-bold';
-                  const desc=document.createElement('div');desc.textContent=`🔥 ส่งสำเร็จ ${units.toLocaleString('th-TH')} ชิ้นใน 7 วัน`;desc.className='text-xs text-rose-600';
-                  info.append(title,desc);button.append(img,info);grid.append(button);
-                }
-            } catch(e){grid.textContent='ยังไม่สามารถโหลดอันดับขายดีได้: '+e.message;}
+                if(!top.length){grid.textContent='ยังไม่มีสินค้าขายดีในช่วง 7 วันล่าสุด';return;}
+                top.forEach(({app,units},i)=>{
+                    const card=document.createElement('button');card.type='button';card.className='text-left bg-gradient-to-r from-purple-900/10 to-indigo-900/10 dark:bg-slate-800 border border-purple-200 dark:border-slate-700 p-3.5 rounded-2xl flex items-center gap-3 hover:shadow-md transition min-w-0';
+                    const img=document.createElement('img');img.src=ws429ImageUrl(app.iconUrl);img.alt='';img.className='w-12 h-12 rounded-xl object-cover shrink-0';
+                    const body=document.createElement('div');body.className='min-w-0 overflow-hidden';
+                    const badge=document.createElement('span');badge.className='text-xs font-bold text-red-500';badge.textContent='🔥 อันดับ '+(i+1)+' · '+Number(units).toLocaleString('th-TH')+' ชิ้น';
+                    const name=document.createElement('h4');name.className='font-bold text-xs mt-1 truncate';name.textContent=cleanPublicLabel(app.name)||'สินค้า';
+                    body.append(badge,name);card.append(img,body);card.onclick=()=>navigateTo('app-detail',app.id);grid.append(card);
+                });
+            };
+            if(ws431BestCache)draw();
+            if(Date.now()-ws431BestLoadedAt<60000||ws431BestPending)return;
+            if(!ws431BestCache)grid.textContent='กำลังโหลดสินค้าขายดี...';
+            ws431BestPending=centralRequest('/store-best-sellers').then(data=>{if(!Array.isArray(data.apps))throw Error('ข้อมูลไม่ถูกต้อง');ws431BestCache=data.apps;ws431BestLoadedAt=Date.now();draw();}).catch(()=>{if(!ws431BestCache)grid.textContent='ไม่สามารถโหลดสถิติยอดขายได้ กรุณาลองใหม่';}).finally(()=>{ws431BestPending=null;});
         }
 
         let centralReviews = [];
@@ -2675,14 +2861,16 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
         // WANDERER_REVIEW_CLICK_TO_SHOW_V418_20261122
         // Review images stay hidden until the customer explicitly opens the gallery.
         const reviewCarouselImages = new Map();
+        let reviewGallerySequence=0;
+        function reviewClearGalleryScope(scope){for(const key of reviewCarouselImages.keys())if(key.startsWith(scope+'-'))reviewCarouselImages.delete(key);}
         function reviewImageList(review){
             const urls = Array.isArray(review.imageUrls) ? review.imageUrls : [review.imageUrl];
             return urls.filter(url => /^https:\/\//i.test(String(url||''))).slice(0,4);
         }
         function reviewGalleryHtml(review, scope){
             const photos=reviewImageList(review);
-            if(!photos.length)return '';
-            const key=scope+'-'+String(review.id).replace(/[^a-zA-Z0-9_-]/g,'');
+            if(!photos.length)return `<div class="mt-2"><button type="button" disabled class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-purple-200 text-slate-400 text-xs font-semibold cursor-not-allowed">🖼 ดูรูปรีวิว (0 รูป)</button></div>`;
+            const key=scope+'-'+(reviewGallerySequence++);
             reviewCarouselImages.set(key,photos);
             return `<div class="mt-2" data-review-container="${key}">
                 <button type="button" onclick="reviewToggleGallery('${key}')" aria-expanded="false" class="review-gallery-toggle inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-purple-200 bg-white dark:bg-slate-800 text-purple-600 dark:text-purple-300 text-xs font-semibold hover:bg-purple-50 dark:hover:bg-slate-700 transition-colors">🖼 ดูรูปรีวิว (${photos.length} รูป)</button>
@@ -2740,7 +2928,7 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
             const bad=files.some(f=>f.size>6*1024*1024||!['image/jpeg','image/png','image/webp'].includes(f.type));
             note.className='text-[11px] '+(bad?'text-red-600':'text-slate-500');
             note.textContent=bad?'เลือกรูป JPG/PNG/WebP ที่มีขนาดไม่เกิน 6 MB ต่อรูป':
-                files.length?`เลือกแล้ว ${files.length}/4 รูป`:'ยังไม่ได้เลือกรูป';
+                files.length?`เลือกแล้ว ${files.length}/4 รูป`:'เลือกแล้ว 0/4 รูป';
             for(const file of files){
                 const image=document.createElement('img');const url=URL.createObjectURL(file);
                 image.src=url;image.dataset.objectUrl=url;image.alt='รูปตัวอย่าง '+file.name;
@@ -2768,19 +2956,66 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
             const box = document.getElementById('reviewsFloatingBox');
             const visible = [...centralReviews.filter(r => !r.hidden), ...appState.reviews.filter(r => !r.hidden && !centralReviews.some(c => c.id === r.id))];
 
+            const previousScroll = box.scrollTop;
+            reviewClearGalleryScope('public');
             box.innerHTML = visible.length ? visible.map(r => `
                 <div class="p-3 bg-slate-50 dark:bg-slate-900/60 rounded-2xl border border-slate-100 dark:border-slate-700 text-xs space-y-1 shrink-0">
                     <div class="flex justify-between items-center">
                         <span class="font-bold text-purple-600">${escapeHtml(r.author || '')}</span>
-                        <span class="text-amber-400 font-bold">${'⭐'.repeat(Number(r.rating) || 0)}</span>
+                        <span class="text-amber-400 font-bold">${'⭐'.repeat(Math.max(0,Math.min(5,Math.floor(Number(r.rating)||0))))}</span>
                     </div>
                     <p class="text-slate-600 dark:text-slate-300 text-[11px]">${escapeHtml(r.text || '')}</p>
                     ${reviewGalleryHtml(r,'public')}
-                    <span class="text-[9px] text-slate-400 block text-right">${formatWandererReviewDate(r.date)}</span>
+                    <span class="text-[9px] text-slate-400 block text-right">${escapeHtml(formatWandererReviewDate(r.date))}</span>
                 </div>
             `).join('') : '<p class="text-xs text-slate-400 text-center py-8">ยังไม่มีรีวิวที่แสดงอยู่ในขณะนี้</p>';
+            box.scrollTop = previousScroll;
         }
 
+        let ws431FaqDraft=[],ws431FaqRevision=null,ws431FaqDirty=false,ws431FaqBusy=false,ws431FaqPublicSeq=0;
+        function ws433OpenFaq(){
+            toggleHamburgerDrawer(false);
+            const dialog=document.getElementById('ws433FaqDialog');
+            if(!dialog.open)dialog.showModal();
+            ws431FaqLoadPublic();
+        }
+        function ws433CloseFaq(){document.getElementById('ws433FaqDialog')?.close();}
+        function ws431FaqRenderPublic(items){
+            const root=document.getElementById('ws431FaqPublic');if(!root)return;
+            const opened=new Set([...root.querySelectorAll('details[open] summary')].map(x=>x.textContent));
+            root.replaceChildren();
+            for(const item of items){const d=document.createElement('details'),q=document.createElement('summary'),a=document.createElement('p');q.textContent=item.title;a.textContent=item.description;d.open=opened.has(item.title);d.append(q,a);root.append(d);}
+            if(!items.length){const p=document.createElement('p');p.textContent='ยังไม่มีคำถามที่พบบ่อย';root.append(p);}
+        }
+        async function ws431FaqLoadPublic(){const seq=++ws431FaqPublicSeq;try{const data=await centralRequest('/faq');if(seq===ws431FaqPublicSeq&&Array.isArray(data.items))ws431FaqRenderPublic(data.items);}catch(e){console.warn('FAQ load:',e.message);}}
+        function ws431FaqStatus(msg){document.getElementById('ws431FaqStatus').textContent=msg;}
+        function ws431FaqRenderEditor(){
+            const root=document.getElementById('ws431FaqEditor');root.replaceChildren();
+            ws431FaqDraft.forEach((item,i)=>{
+                const row=document.createElement('div');row.className='border rounded-xl p-3 space-y-2';
+                const title=document.createElement('label');title.className='block text-sm';title.textContent='ชื่อคำถาม '+(i+1);
+                const input=document.createElement('input');input.className='block w-full border rounded-lg p-2 dark:bg-slate-700';input.maxLength=200;input.value=item.title;input.oninput=()=>{item.title=input.value;ws431FaqDirty=true;};title.append(input);
+                const label=document.createElement('label');label.className='block text-sm';label.textContent='รายละเอียด / คำตอบ';
+                const area=document.createElement('textarea');area.className='block w-full border rounded-lg p-2 dark:bg-slate-700';area.rows=4;area.maxLength=3000;area.value=item.description;area.oninput=()=>{item.description=area.value;ws431FaqDirty=true;};label.append(area);
+                const buttons=document.createElement('div');buttons.className='flex gap-3';
+                const button=(text,action,disabled=false)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.className='text-sm border rounded-lg px-2 py-1';b.disabled=disabled;b.onclick=action;return b;};
+                const move=delta=>{[ws431FaqDraft[i],ws431FaqDraft[i+delta]]=[ws431FaqDraft[i+delta],ws431FaqDraft[i]];ws431FaqDirty=true;ws431FaqRenderEditor();};
+                buttons.append(button('↑ ขึ้น',()=>move(-1),i===0),button('↓ ลง',()=>move(1),i===ws431FaqDraft.length-1),button('ลบ',()=>{if(confirm('ลบคำถามนี้?')){ws431FaqDraft.splice(i,1);ws431FaqDirty=true;ws431FaqRenderEditor();}}));
+                row.append(title,label,buttons);root.append(row);
+            });
+        }
+        function ws431FaqAdd(){if(ws431FaqBusy||ws431FaqDraft.length>=100)return;ws431FaqDraft.push({title:'',description:''});ws431FaqDirty=true;ws431FaqRenderEditor();document.querySelector('#ws431FaqEditor>div:last-child input')?.focus();}
+        async function ws431FaqLoadAdmin(){
+            if(ws431FaqBusy||!appState.isAdminLoggedIn)return;if(ws431FaqDirty&&!confirm('ทิ้งการแก้ไขที่ยังไม่ได้บันทึกและโหลดใหม่?'))return;
+            const fields=document.getElementById('ws431FaqFields');ws431FaqBusy=true;fields.disabled=true;ws431FaqStatus('กำลังโหลด FAQ...');
+            try{const data=await centralRequest('/faq');ws431FaqDraft=data.items.map(x=>({...x}));ws431FaqRevision=data.revision;ws431FaqDirty=false;ws431FaqRenderEditor();fields.disabled=false;ws431FaqStatus('โหลดข้อมูลแล้ว');}catch(e){ws431FaqStatus('โหลดไม่สำเร็จ: '+e.message);}finally{ws431FaqBusy=false;}
+        }
+        async function ws431FaqSave(){
+            if(ws431FaqBusy||!appState.isAdminLoggedIn)return;
+            const items=ws431FaqDraft.map(x=>({title:x.title.trim(),description:x.description.trim()}));if(items.some(x=>!x.title||!x.description)){ws431FaqStatus('กรุณากรอกชื่อและรายละเอียดให้ครบ');return;}
+            const fields=document.getElementById('ws431FaqFields');ws431FaqBusy=true;fields.disabled=true;ws431FaqStatus('กำลังบันทึก...');
+            try{const data=await centralRequest('/admin/faq','PUT',{items,expectedRevision:ws431FaqRevision});ws431FaqDraft=data.items.map(x=>({...x}));ws431FaqRevision=data.revision;ws431FaqDirty=false;++ws431FaqPublicSeq;ws431FaqRenderPublic(data.items);ws431FaqRenderEditor();ws431FaqStatus('บันทึก FAQ สำเร็จ');}catch(e){ws431FaqStatus('บันทึกไม่สำเร็จ: '+e.message);}finally{ws431FaqBusy=false;fields.disabled=false;}
+        }
         // V4.24: schedule display, Bangkok time, no order enforcement.
         function currentBangkokMinutesV424() {
             const parts = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).formatToParts(new Date());
@@ -3774,24 +4009,26 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
                         ${statusBadge}
                     </div>
                     <p><strong>วันที่:</strong> ${ord.date}</p>
-                    <p><strong>รายการ:</strong> ${ord.items.map(i => i.name).join(', ')}</p>
+                    <p><strong>รายการ:</strong> ${escapeHtml(ord.items.map(i => i.name).join(', '))}</p>
                     <p><strong>ราคารวม:</strong> ฿${ord.total}</p>
                     ${ord.pointsClaimLink ? `<div class="p-3 rounded-xl bg-violet-50 border border-violet-200 text-xs"><p class="font-bold">⭐ รหัสรับแต้ม (24 ชั่วโมง / ครั้งเดียว)</p><p class="break-all font-mono">${escapeHtml(ord.pointsClaimLink)}</p></div>` : ''}
                     ${ord.deliveryData ? `
                         <div class="p-3 bg-white dark:bg-slate-800 rounded-xl border border-purple-200">
                             <span class="font-bold text-purple-600 block mb-1">🎁 ข้อมูลสินค้าดิจิทัลที่คุณได้รับ:</span>
-                            <pre class="font-mono text-[11px] whitespace-pre-wrap leading-relaxed">${ord.deliveryData}</pre>
-                            <button onclick="copyToClipboard(\`${ord.deliveryData}\`)" class="mt-2 px-3 py-1 bg-purple-600 text-white font-bold rounded-lg text-[10px]">คัดลอกข้อมูล</button>
+                            <pre class="font-mono text-[11px] whitespace-pre-wrap leading-relaxed">${escapeHtml(ord.deliveryData)}</pre>
+                            <button id="ws429CopyDelivery" class="mt-2 px-3 py-1 bg-purple-600 text-white font-bold rounded-lg text-[10px]">คัดลอกข้อมูล</button>
                         </div>
                     ` : '<p class="text-slate-400 italic">* ร้านค้ากำลังตรวจสอบสลิปและจะจัดส่งข้อมูลสินค้าให้ในช่องทางนี้ *</p>'}
                     ${ord.status === 'READY_FOR_DELIVERY' && Array.isArray(ord.deliveryImages) && ord.deliveryImages.length ? `
                         <div class="p-3 bg-white dark:bg-slate-800 rounded-xl border border-indigo-200 space-y-2">
                             <span class="font-bold text-indigo-600 block">🖼️ รูปภาพประกอบการจัดส่ง (กดเพื่อดูรูปใหญ่)</span>
-                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${ord.deliveryImages.map((img, index) => { const src = typeof img === 'string' ? img : img.src; return src ? `<button type="button" onclick="openFullImageViewer('${src}')" class="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700"><img src="${src}" alt="รูปส่งสินค้า ${index + 1}" class="w-full h-28 object-cover"></button>` : ''; }).join('')}</div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${ord.deliveryImages.map((img, index) => { const src = typeof img === 'string' ? img : img.src; return src ? `<button type="button" data-ws429-delivery-image="${index}" class="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700"><img src="${escapeHtml(ws429ImageUrl(src))}" alt="รูปส่งสินค้า ${index + 1}" class="w-full h-28 object-cover"></button>` : ''; }).join('')}</div>
                         </div>
                     ` : ''}
                 </div>
             `;
+            resBox.querySelectorAll('[data-ws429-delivery-image]').forEach(b=>b.onclick=()=>{const img=ord.deliveryImages[Number(b.dataset.ws429DeliveryImage)];const src=ws429ImageUrl(typeof img==='string'?img:img?.src);if(src)openFullImageViewer(src);});
+            document.getElementById('ws429CopyDelivery')?.addEventListener('click',()=>copyToClipboard(ord.deliveryData));
             document.getElementById('copyTrackedOrderId')?.addEventListener('click', () => copyToClipboard(ord.id));
         }
 
@@ -3868,12 +4105,14 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
         function openCurrentPackagePreview(){const url=String(window.currentPackagePreviewUrl||'').trim();if(/^https?:\/\//i.test(url)){window.open(url,'_blank','noopener,noreferrer');}else{showToast('รายการนี้ยังไม่ได้กำหนด URL ตัวอย่าง');}}
         function closePkgDetailModal() { document.getElementById('pkgDetailModal').classList.add('hidden'); }
 
-        // WANDERER_REVIEWS_FOUR_IMAGES_V417_20261122
         // Customer Reviews & Feedback Submission
         function openAddReviewModal() { document.getElementById('addReviewModal').classList.remove('hidden'); }
         function closeAddReviewModal() { document.getElementById('addReviewModal').classList.add('hidden'); }
         async function submitCustomerReview(e) {
             e.preventDefault();
+            const form=e.currentTarget;
+            if(form.dataset.submitting==='1')return;
+            const submitButton=form.querySelector('button[type="submit"]');
             const author = document.getElementById('reviewAuthorInput').value;
             const mask = document.getElementById('reviewNameMaskSelect').value;
             const rating = parseInt(document.getElementById('reviewRatingSelect').value);
@@ -3884,6 +4123,8 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
                 finalName = author.substring(0, 2) + '***';
             }
 
+            form.dataset.submitting='1';
+            submitButton.disabled=true;
             try {
                 const photos=reviewSelectedFiles();
                 if(photos.length>4)throw Error('แนบรูปรีวิวได้สูงสุด 4 รูป');
@@ -3904,10 +4145,10 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
                 [1,2,3,4].forEach(i=>{const el=document.getElementById('reviewImageInput'+i);if(el)el.value='';});
                 reviewUpdateSelectedImages();
                 document.getElementById('reviewTextInput').value = '';
-                await refreshPublicReviews();
                 closeAddReviewModal();
                 showToast('ส่งรีวิวขึ้นเว็บรวมสำเร็จ');
-            } catch (e) { showToast('ส่งรีวิวไม่สำเร็จ: ' + e.message); }
+                try{await refreshPublicReviews();}catch(err){console.warn('Review saved; refresh failed',err);showToast('บันทึกรีวิวแล้ว กรุณาโหลดหน้าใหม่เพื่อดูรีวิว');}
+            } catch (e) { showToast('ส่งรีวิวไม่สำเร็จ: ' + e.message); } finally { delete form.dataset.submitting; submitButton.disabled=false; }
 
         }
 
@@ -3945,8 +4186,8 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
             const distinct = matches.filter(a => { const key = String(a.categoryId)+'::'+String(a.name).trim().toLocaleLowerCase();if(seen.has(key))return false;seen.add(key);return true; });
             document.getElementById('appCountBadge').textContent = distinct.length + ' แอป';
             const grid = document.getElementById('appsGrid');
-            grid.innerHTML = distinct.length ? distinct.map(a => `<div data-search-app-id="${escapeHtml(String(a.id))}" class="shrink-0 w-40 sm:w-48 rounded-3xl bg-white dark:bg-slate-800 p-4 border border-purple-100 dark:border-slate-700 cursor-pointer hover:shadow-md"><img src="${escapeHtml(String(a.iconUrl||''))}" class="w-14 h-14 rounded-xl mx-auto mb-2 object-contain" onerror="this.style.display='none'"><div class="font-bold text-sm text-center">${escapeHtml(cleanPublicLabel(a.name)||'สินค้า')}</div></div>`).join('') : '<div class="p-4 text-sm text-slate-500">ไม่พบแอปหรือแพ็กเกจที่ค้นหาในหมวดนี้</div>';
-            grid.querySelectorAll('[data-search-app-id]').forEach(el => el.addEventListener('click', () => navigateTo('app-detail',el.dataset.searchAppId)));
+            grid.innerHTML = distinct.length ? distinct.map(ws429Card).join('') : '<div class="p-4 text-sm text-slate-500">ไม่พบแอปหรือแพ็กเกจที่ค้นหาในหมวดนี้</div>';
+            ws429BindCards(grid);
         }
 
         // Admin Back Office
@@ -4057,16 +4298,24 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
           }catch(e){balance.textContent='ไม่สามารถโหลดแต้ม: '+e.message}
         }
         function switchAdminTab(tabName) {
-            const tabs = ['dashboard-orders', 'products', 'points', 'promotions', 'bank-accounts', 'form-templates', 'feedbacks', 'settings-store', 'website-integrations', 'website-theme', 'floating-decorations', 'store-guide'];
+            const tabs = ['dashboard-orders', 'products', 'points', 'promotions', 'bank-accounts', 'form-templates', 'feedbacks', 'settings-store', 'website-integrations', 'website-theme', 'floating-decorations', 'store-guide', 'analytics', 'faq'];
             tabs.forEach(t => {
                 document.getElementById(`adminTab-${t}`).classList.add('hidden');
                 const btn = document.getElementById(`adminTabBtn-${t}`);
                 if (btn) btn.className = 'px-4 py-2 text-xs font-bold rounded-xl transition bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300';
+                if (btn) btn.removeAttribute('aria-current');
             });
             document.getElementById(`adminTab-${tabName}`).classList.remove('hidden');
             const activeBtn = document.getElementById(`adminTabBtn-${tabName}`);
             if (activeBtn) activeBtn.className = 'px-4 py-2 text-xs font-bold rounded-xl transition bg-purple-600 text-white shadow-md';
+            if (activeBtn) {
+                activeBtn.setAttribute('aria-current', 'page');
+                const group = activeBtn.closest('.ws429-nav-group');
+                if (group) group.open = true;
+            }
 
+            if(tabName === 'analytics') ws429LoadAnalytics();
+            if(tabName === 'faq') ws431FaqLoadAdmin();
             if (tabName === 'dashboard-orders') { renderAdminOrdersTable(); refreshCentralOrders(); centralRequest('/admin/points/v2').then(r=>{document.getElementById('v2Delete').checked=r.config.slipAutoDelete!==false;document.getElementById('v2Days').value=r.config.slipRetentionDays||3}).catch(()=>{}); }
             else if (tabName === 'products') renderAdminProductsTree();
             else if (tabName === 'promotions') renderPromotionAdmin();
@@ -4135,12 +4384,18 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
             if (filterStatus !== 'ALL') filtered = filtered.filter(o => o.status === filterStatus);
             if (searchQ) filtered = filtered.filter(o => String(o.id || '').toLowerCase().includes(searchQ));
 
-            tbody.innerHTML = filtered.map(o => `
+            const key=filterStatus+'|'+searchQ;
+            if(ws429Filter!==key){ws429Page=1;ws429Filter=key;}
+            const total=filtered.length,pages=Math.max(1,Math.ceil(total/20));ws429Page=Math.min(ws429Page,pages);
+            const pager=document.getElementById('ws429Pager');pager.replaceChildren();
+            const label=document.createElement('span');label.textContent=`แสดง ${total?(ws429Page-1)*20+1:0}–${Math.min(ws429Page*20,total)} จาก ${total} รายการ | หน้า ${ws429Page}/${pages}`;
+            for(const [text,delta] of [['ก่อนหน้า',-1],['ถัดไป',1]]){const b=document.createElement('button');b.type='button';b.className='px-3 py-2 rounded-lg border disabled:opacity-40';b.textContent=text;b.disabled=delta<0?ws429Page===1:ws429Page===pages;b.onclick=()=>{ws429Page+=delta;renderAdminOrdersTable();};if(delta===1)pager.append(label);pager.append(b);}
+            tbody.innerHTML = filtered.slice((ws429Page-1)*20,ws429Page*20).map(o => `
                 <tr class="hover:bg-purple-50/50 dark:hover:bg-slate-700/50">
                     <td class="p-3 text-[11px]">${o.date || '-'}</td>
                     <td class="p-3 font-bold text-purple-600"><span>${escapeHtml(String(o.id))}</span>
                        <button type="button" data-order-copy="${escapeHtml(String(o.id))}" class="ml-1 text-[10px] rounded-lg px-2 py-1 bg-purple-100 text-purple-700">คัดลอก</button></td>
-                    <td class="p-3">${o.paymentMethod || '-'}</td>
+                    <td class="p-3">${escapeHtml(o.paymentMethod || '-')}</td>
                     <td class="p-3"><div class="min-w-[150px] space-y-1">${(o.items || []).map(i => `<div><span class="font-bold text-slate-800 dark:text-slate-100">${escapeHtml(i.appName || i.productName || (appState.apps.find(a => String(a.id) === String(i.appId)) || {}).name || i.name || 'สินค้า')}</span><div class="text-[10px] text-slate-500">แพ็กเกจ: ${escapeHtml(i.name || i.packageName || '-')} · ${Number(i.qty || i.quantity || 1)} ชิ้น</div></div>`).join('') || '-'}</div></td>
                     <td class="p-3 font-bold">฿${getOrderTotal(o).toLocaleString('th-TH', { maximumFractionDigits: 2 })}</td>
                     <td class="p-3">${(o.hasSlip === true || (typeof o.slipImg === 'string' && o.slipImg.trim().length > 0)) ? `<button type="button" data-order-slip="${escapeHtml(String(o.id || ''))}" class="text-xs text-indigo-600 hover:underline">ดูสลิป</button>` : `<span class="text-slate-400">ยังไม่มีสลิป</span>`}</td>
@@ -5820,6 +6075,7 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
             `).join('') : '<p class="text-slate-400 italic">ไม่มีข้อเสนอแนะในขณะนี้</p>';
 
             const revBox = document.getElementById('adminReviewsList');
+            reviewClearGalleryScope('admin');
             const adminAllReviews = [...centralReviews, ...appState.reviews.filter(r => !centralReviews.some(c => c.id === r.id))];
             revBox.innerHTML = adminAllReviews.length ? adminAllReviews.map(r => `
                 <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border space-y-3">
@@ -5828,7 +6084,7 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
                             <span class="font-bold ${r.hidden ? 'text-slate-400' : 'text-purple-600'}">${escapeHtml(r.author || '')} (${Number(r.rating)||0} ดาว)</span>
                             <p class="text-slate-600 dark:text-slate-300 text-xs mt-1">${escapeHtml(r.text || '')}</p>
                             ${reviewGalleryHtml(r,'admin')}
-                            <span class="text-[9px] text-slate-400">${formatWandererReviewDate(r.date)}</span>
+                            <span class="text-[9px] text-slate-400">${escapeHtml(formatWandererReviewDate(r.date))}</span>
                         </div>
                         <span class="text-[10px] px-2 py-1 rounded-full font-bold ${r.hidden ? 'bg-slate-200 text-slate-500' : 'bg-green-100 text-green-700'}">${r.hidden ? 'ซ่อนอยู่' : 'แสดงอยู่'}</span>
                     </div>
@@ -6107,6 +6363,7 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
             try {
                 const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
                 if (error) throw error;
+                if(data.user?.role!=='admin'){await supabaseClient.auth.signOut();throw Error('บัญชีนี้ไม่มีสิทธิ์แอดมิน');}
                 supabaseAuthSession = data.session;
                 appState.isAdminLoggedIn = true;
                 appState.adminUser = data.user?.email || email;
@@ -6137,12 +6394,33 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
             appState.isAdminLoggedIn = false;
             try { if (supabaseClient) await supabaseClient.auth.signOut(); } catch (e) { console.warn(e); }
             supabaseAuthSession = null;
-            try { localStorage.setItem('wanderer_shop_state', JSON.stringify(appState)); } catch (_) {}
+            try { localStorage.setItem('wanderer_shop_state', JSON.stringify({...appState,orders:[],pendingCustomerRequirements:{},formTemplates:{...appState.formTemplates,deliveryTemplates:{}},isAdminLoggedIn:false,adminUser:''})); } catch (_) {}
             document.getElementById('adminRibbon').classList.add('hidden');
             navigateTo('home');
             showToast('ออกจากระบบแอดมินแล้ว');
         }
 
+        async function ws433RefreshAdmin(){
+            const button=document.getElementById('ws433RefreshAdminBtn');
+            if(!appState.isAdminLoggedIn||button.disabled||ws431FaqBusy||orderRefreshBusy)return;
+            if(currentEditingOrder||!document.getElementById('adminOrderEditModal')?.classList.contains('hidden'))return showToast('กรุณาปิดหน้าต่างแก้ไขออเดอร์ก่อน');
+            if(!confirm('โหลดข้อมูลล่าสุดจากระบบ? การแก้ไขที่ยังไม่ได้บันทึกอาจหายไป'))return;
+            const session=sessionStorage.getItem('wanderer_admin_session');
+            button.disabled=true;button.setAttribute('aria-busy','true');
+            try{
+                const me=await centralRequest('/auth/me');
+                if(me.user?.role!=='admin'||!session||sessionStorage.getItem('wanderer_admin_session')!==session||!appState.isAdminLoggedIn)throw Error('เซสชันแอดมินไม่ถูกต้อง กรุณาเข้าสู่ระบบใหม่');
+                const loaded=await loadSharedStoreState();
+                if(!loaded)throw Error('โหลดข้อมูลร้านไม่สำเร็จ');
+                if(!appState.isAdminLoggedIn||sessionStorage.getItem('wanderer_admin_session')!==session||document.getElementById('viewAdmin').classList.contains('hidden'))return;
+                const tab=document.querySelector('#ws429Sidebar button[aria-current="page"]')?.id.replace('adminTabBtn-','')||'dashboard-orders';
+                if(tab==='faq')ws431FaqDirty=false;
+                switchAdminTab(tab);
+                renderVisitorCount();loadShopStats();
+                showToast('โหลดข้อมูลร้านแล้ว — อยู่ในหน้าแอดมินเดิม');
+            }catch(e){showToast('รีเฟรชไม่สำเร็จ: '+e.message);}
+            finally{button.disabled=false;button.removeAttribute('aria-busy');}
+        }
         function toggleAdminModeView() {
             if (document.getElementById('viewAdmin').classList.contains('hidden')) navigateTo('admin');
             else navigateTo('home');
@@ -6326,6 +6604,7 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
             } catch(e){ alert('รีเซ็ตจำนวนผู้เข้าชมไม่สำเร็จ: '+e.message); }
         }
         (async function registerCentralVisit(){
+            ws429Visit(null);
             try {
                 let visitId = sessionStorage.getItem('wanderer_visit_id');
                 if (!visitId) {
@@ -6386,7 +6665,7 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
         async function backupOrderToSheet(order) {
             const endpoint = String(appState.settings?.sheetBackupUrl || appState.settings?.sheetAppsScriptUrl || '').trim();
             if (!endpoint) return { skipped:true, reason:'Google Sheets backup endpoint not configured' };
-            const response = await fetch(endpoint, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ action:'backup_central_order', orderId:order.id, orderToken:orderTokens()[order.id], adminSession:sessionStorage.getItem('wanderer_admin_session')||'' }) , mode:'cors' });
+            const response = await fetch(endpoint, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ action:'backup_central_order', orderId:order.id, orderToken:orderTokens()[order.id] }) , mode:'cors' });
             if (!response.ok) throw new Error(`Sheets backup HTTP ${response.status}`);
             const result = await response.json();
             if (result && result.success === false) throw new Error(result.error || 'Google Sheets ปฏิเสธการบันทึกออเดอร์');
@@ -6756,9 +7035,11 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
 
         // Initialization
         window.addEventListener('DOMContentLoaded', async () => {
+            sessionStorage.removeItem('wanderer_admin_session');
             if (supabaseClient) {
                 try { const { data } = await supabaseClient.auth.getSession(); supabaseAuthSession = data?.session || null; } catch (e) { console.warn('D1 session restore failed', e); }
                 await loadSharedStoreState();
+                ws431FaqLoadPublic();
                 refreshPublicReviews().catch(e => console.warn('โหลดรีวิวรวมไม่สำเร็จ',e.message));
                 // Background catalog polling disabled.
             }
