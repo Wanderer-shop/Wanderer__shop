@@ -27,16 +27,68 @@ const saveD1Media=async(db,key,file,keepDays,orderId)=>{
   return expiresAt;
 };
 const safeCompare=(a,b)=>{if(typeof a!=='string'||typeof b!=='string'||a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0};
+// Private profit computations: costs are NEVER placed in /catalog response.
+const wsMoney=n=>Math.round((Number(n)||0)*100)/100;
+const wsThaiDay=(s)=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(s));
+async function wsProfitSummary(db,day=null){
+  const costs=await db.prepare('SELECT package_id,cost FROM shop_package_costs').all();
+  const costMap=new Map((costs.results||[]).map(x=>[String(x.package_id),Number(x.cost)]));
+  const raw=await db.prepare("SELECT id,payload,created_at FROM orders WHERE json_extract(payload,'$.status') IN ('READY_FOR_DELIVERY','COMPLETED')").all();
+  const catalogByApp=new Map();
+  const catRow=await db.prepare('SELECT payload FROM catalog WHERE id=1').first();
+  const cat=catRow?JSON.parse(catRow.payload):{};
+  const apps=new Map((cat.apps||[]).map(a=>[String(a.id),a]));
+  const cats=new Map((cat.categories||[]).map(c=>[String(c.id),String(c.name)]));
+  let revenue=0,cost=0,orders=0,missingCostItems=0;
+  const byTab=new Map();
+  for(const row of raw.results||[]){
+    const o=JSON.parse(row.payload);
+    const finalDate=o.completedAt||o.fulfilledAt||o.slipApprovedAt||o.createdAt||row.created_at;
+    if(day && (!finalDate || wsThaiDay(finalDate)!==day))continue;
+    orders++;
+    const orderRevenue=Number(o.total||0);
+    if(Number.isFinite(orderRevenue))revenue+=orderRevenue;
+    const items=Array.isArray(o.items)?o.items:[];
+    const valueOf=items.reduce((s,i)=>s+Number(i.price||0)*Math.max(1,Number(i.qty??i.quantity??1)||1),0);
+    if(!items.length){missingCostItems++;continue;}
+    for(const item of items){
+      const id=String(item.id||'');const qty=Math.max(1,Number(item.qty??item.quantity??1)||1);
+      const app=apps.get(String(item.appId));const tab=cats.get(String(app?.categoryId))||'ไม่ระบุหมวด';
+      const entry=byTab.get(tab)||{tab,revenue:0,cost:0,missing:0,orders:0};
+      if(!entry._orders)entry._orders=new Set();
+      entry._orders.add(String(o.id||row.id));entry.orders=entry._orders.size;
+      const share=valueOf>0?orderRevenue*(Number(item.price||0)*qty/valueOf):orderRevenue/items.length;
+      entry.revenue+=share;
+      if(costMap.has(id)){
+        const itemCost=costMap.get(id)*qty;
+        cost+=itemCost;entry.cost+=itemCost;
+      }else{missingCostItems++;entry.missing++;}
+      byTab.set(tab,entry);
+    }
+  }
+  return {orders,revenue:wsMoney(revenue),cost:wsMoney(cost),profit:missingCostItems?null:wsMoney(revenue-cost),missingCostItems,
+    byTab:[...byTab.values()].map(v=>({tab:v.tab,orders:v.orders,revenue:wsMoney(v.revenue),cost:wsMoney(v.cost),missing:v.missing,profit:v.missing?null:wsMoney(v.revenue-v.cost)}))};
+}
+async function wsPublishProfitDay(env,day){
+  if(!env.SHEETS_WEBAPP_URL||!env.SYNC_SHARED_SECRET)throw Error('Sheets daily profit not configured');
+  const d=await wsProfitSummary(env.DB,day);
+  const response=await fetch(env.SHEETS_WEBAPP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'daily_profit_summary',syncToken:env.SYNC_SHARED_SECRET,date:day,orders:d.orders,revenue:d.revenue,cost:d.cost,profit:d.profit,missingCostItems:d.missingCostItems,categories:d.byTab})});
+  const payload=await response.json();
+  if(!response.ok||!payload.success)throw Error('Daily profit Sheets write failed: '+JSON.stringify(payload));
+  return {date:day,...payload};
+}
+const DEFAULT_FAQ_V431=[{"title": "สั่งซื้อสินค้าอย่างไร?", "description": "เลือกแอป เลือกแพ็กเกจ แล้วดำเนินการผ่านตะกร้า"}, {"title": "ตรวจสอบสถานะออเดอร์ได้ที่ไหน?", "description": "ใช้เมนูเช็คสถานะออเดอร์จากเบราว์เซอร์ที่ใช้สั่งซื้อ"}, {"title": "ดูบัญชีชำระเงินได้ที่ไหน?", "description": "กดปุ่มบัญชีชำระเงินบนหน้าเว็บไซต์"}, {"title": "ติดต่อร้านค้าได้อย่างไร?", "description": "เลือกช่องทางติดต่อร้านค้าจากเมนูหลัก"}];
 class Shop {
  constructor(env){this.env=env;this.db=env.DB}
  async body(r){const t=await r.text();if(t.length>2500000)err('ข้อมูลใหญ่เกินไป',413);try{return JSON.parse(t)}catch{err('รูปแบบ JSON ไม่ถูกต้อง')}}
  async user(r,optional=false){const raw=(r.headers.get('Authorization')||r.headers.get('X-Customer-JWT')||'').replace(/^Bearer\s+/i,'');if(!raw){if(optional)return null;err('กรุณาเข้าสู่ระบบ',401)}const h=await hash(raw);const x=await this.db.prepare('SELECT users.id,users.email,users.name,users.role FROM sessions JOIN users ON users.id=sessions.user_id WHERE sessions.token_hash=? AND sessions.expires_at>?').bind(h,Date.now()).first();if(!x){if(optional)return null;err('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่',401)}return x}
  async admin(r){const u=await this.user(r);if(u.role!=='admin')err('ไม่มีสิทธิ์แอดมิน',403);return u}
  publicCatalog(c){const x=clean(c||{});for(const k of ['orders','cart','pendingCustomerRequirements','customerFeedbacks','isAdminLoggedIn','adminUser','users','adminPassword'])delete x[k];if(x.formTemplates&&typeof x.formTemplates==='object')delete x.formTemplates.deliveryTemplates;if(x.settings)for(const k of ['workerNotifyUrl','sheetBackupUrl','sheetAppsScriptUrl','syncToken','notificationHistory','syncHistory','adminToken'])delete x.settings[k];return x}
+ ws429PublicCatalog(c){const x=this.publicCatalog(c);const blocked=/^(cost|costPrice|purchaseCost|supplierCost|profit|password|secret|syncToken|adminToken|deliveryData|deliveryImages|customerRequirements|sheetCategoriesUrl|sheetAppsUrl|sheetPackagesUrl)$/i;function scrub(v){if(Array.isArray(v))v.forEach(scrub);else if(v&&typeof v==='object')for(const k of Object.keys(v)){if(blocked.test(k))delete v[k];else scrub(v[k]);}}scrub(x);return x}
  async catalog(){const c=await this.db.prepare('SELECT payload FROM catalog WHERE id=1').first();return c?JSON.parse(c.payload):null}
  async createSession(u){const t=token();await this.db.prepare('INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (?,?,?)').bind(await hash(t),u.id,Date.now()+7*86400000).run();return t}
  async authCreate(b,role='customer'){const email=String(b.email||'').trim().toLowerCase(),name=String(b.name||'').trim(),pw=String(b.password||'');if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||pw.length<10||pw.length>128||name.length>120)err('อีเมลหรือรหัสผ่านไม่ถูกต้อง (อย่างน้อย 10 ตัวอักษร)');if(role==='customer'&&name.length<3)err('กรุณากรอกชื่ออย่างน้อย 3 ตัวอักษร');const id=crypto.randomUUID(),salt=crypto.randomUUID();try{await this.db.prepare('INSERT INTO users (id,email,name,password_hash,salt,role) VALUES (?,?,?,?,?,?)').bind(id,email,name||email,await passwordHash(pw,salt),salt,role).run()}catch(e){if(String(e).includes('UNIQUE'))err('อีเมลนี้ถูกใช้แล้ว',409);throw e}return {id,email,name:name||email,role}}
- customerOrder(o){const x=clean(o);delete x.token;delete x.adminNote;return x}
+ customerOrder(o){const x=clean(o);delete x.token;delete x.adminNote;delete x.customerRequirements;delete x.slipImg;if(!['READY_FOR_DELIVERY','COMPLETED'].includes(x.status)){delete x.deliveryData;delete x.deliveryImages;delete x.pointsClaimLink;}return x}
  async sheetSync(c){const e=this.env;if(!e.SHEETS_WEBAPP_URL||!e.SYNC_SHARED_SECRET)return {status:'not_configured'};const res=await fetch(e.SHEETS_WEBAPP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'sync_catalog_to_sheets',syncToken:e.SYNC_SHARED_SECRET,updatedAt:c.updatedAt,categories:c.categories||[],apps:c.apps||[],packages:c.packages||[],formTemplates:{...(c.formTemplates||{}),deliveryTemplates:{}},idempotencyKey:c.revision})});const raw=await res.text();let result;try{result=JSON.parse(raw)}catch{throw Error('Google Apps Script response ไม่ใช่ JSON')}if(!res.ok||!result.success)throw Error(result.error||'Google Sheets sync failed');return {status:'saved',result}}
   available(pkg){
     const status=String(pkg.status??pkg.stockStatus??pkg.availability??'').trim().toLowerCase().replace(/[\s-]+/g,'_');
@@ -106,17 +158,43 @@ class Shop {
     const pkgMap=new Map((c.packages||[]).map(p=>[String(p.id),p]));
     const categories=new Map((c.categories||[]).map(x=>[String(x.id),x.name]));
     const changes=[],ignored=[],warnings=[];const ids=new Set();const sheetSamples=[];
+    const sheetIds=new Set(rows.map(x=>String(x.id||'').trim()).filter(Boolean));
+    const norm=x=>String(x??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('th-TH');
+    const identity=(appId,name,group)=>[String(appId),norm(name),norm(group||'ทั่วไป')].join('\u001f');
+    const missingIdByIdentity=new Map();
+    for(const pkg of c.packages||[]){
+      if(sheetIds.has(String(pkg.id)))continue; // Still present in sheet: not an ID rename.
+      const key=identity(pkg.appId,pkg.name,pkg.groupName||pkg.packageCategory);
+      const list=missingIdByIdentity.get(key)||[];
+      list.push(pkg);missingIdByIdentity.set(key,list);
+    }
+    const claimedOldIds=new Set();
     for(const row of rows){
       const id=String(row.id||'').trim();
       if(!id){ignored.push('แถวไม่มี ID');continue}
       if(ids.has(id))err('พบ ID ซ้ำใน Google Sheets: '+id,409);
       ids.add(id);
       if(sheetSamples.length<8)sheetSamples.push({id,tab:row.category,appName:row.appName,price:row.price,status:row.status});
-      const old=pkgMap.get(id);
-      if(!old){ignored.push('ไม่พบ ID ใน D1: '+id);continue}
-      const app=apps.get(String(old.appId));
-      if(!app||String(app.name).trim()!==String(row.appName||'').trim()||categories.get(String(app.categoryId))!==String(row.category||'').trim()){
-        ignored.push('ไม่ตรง '+id+' | ชีต: '+String(row.category)+' / '+String(row.appName)+' | D1: '+String(categories.get(String(app?.categoryId))||'ไม่พบหมวด')+' / '+String(app?.name||'ไม่พบแอป'));continue;
+      if(!/^[A-Za-z0-9_-]{1,100}$/.test(id)){ignored.push('รูปแบบ ID ไม่ปลอดภัย: '+id);continue}
+      let old=pkgMap.get(id);
+      let kind='update',previousId=null;
+      let app=old?apps.get(String(old.appId)):null;
+      if(old){
+        if(!app||norm(app.name)!==norm(row.appName)||norm(categories.get(String(app.categoryId)))!==norm(row.category)){
+          ignored.push('ID '+id+' อยู่กับสินค้า/หมวดอื่นใน D1 — ห้ามนำเข้าทับ');continue;
+        }
+      } else {
+        const possibleApps=[...apps.values()].filter(a=>norm(a.name)===norm(row.appName)&&norm(categories.get(String(a.categoryId)))===norm(row.category));
+        if(possibleApps.length!==1){ignored.push('แอป/หมวดไม่ตรงหรือชื่อซ้ำ: '+id+' / '+row.appName+' / '+row.category+' — เพิ่มแอปในเว็บก่อน');continue}
+        app=possibleApps[0];
+        const key=identity(app.id,row.packageName,row.packageCategory);
+        const candidates=(missingIdByIdentity.get(key)||[]).filter(x=>!claimedOldIds.has(String(x.id)));
+        if(candidates.length>1){ignored.push('ชื่อแพ็กเกจซ้ำ จับคู่ ID เดิมไม่แน่ชัด: '+id+' — ข้ามเพื่อความปลอดภัย');continue}
+        if(candidates.length===1){
+          old=candidates[0];previousId=String(old.id);kind='id_changed';claimedOldIds.add(previousId);
+        } else {
+          old={id,appId:app.id,name:'',groupName:'',price:null,inStock:false};kind='new';
+        }
       }
       const priceStr=String(row.price??'').replace(/[,฿\s]/g,'');
       const price=Number(priceStr);
@@ -129,6 +207,27 @@ class Shop {
       const sheetGroup=String(row.packageCategory||'').trim();
       // Column C is the storefront group title. Keep both legacy groupName and packageCategory in sync.
       const fields={price,inStock,status:inStock?'IN_STOCK':'OUT_OF_STOCK',name:String(row.packageName||'').trim(),description:String(row.description||'').trim(),packageCategory:sheetGroup,groupName:sheetGroup};
+      // V4.26: Sheet column F (ลิงก์รูป) maps to the PACKAGE imageUrl field.
+      // Empty F means leave the existing package picture untouched.
+      const imageInput=String(row.imageUrl??'').trim();
+      if(imageInput){
+        let imageUrl=imageInput;
+        if(/^\/\//.test(imageUrl))imageUrl='https:'+imageUrl;
+        else if(!/^https?:\/\//i.test(imageUrl) && /^[a-z0-9.-]+\.[a-z]{2,}(?:[\/?#]|$)/i.test(imageUrl))imageUrl='https://'+imageUrl;
+        try{
+          const link=new URL(imageUrl);
+          if(!['http:','https:'].includes(link.protocol)||!link.hostname||imageUrl.length>2000)throw Error('invalid');
+          if(/(^|\.)google\.[^/]+$/i.test(link.hostname)&&link.pathname==='/imgres'){
+            const direct=link.searchParams.get('imgurl');
+            if(direct && /^https?:\/\//i.test(direct))imageUrl=direct;
+            else {warnings.push('ลิงก์รูปของ '+id+' เป็นหน้า Google Images ไม่ใช่ไฟล์รูป — ไม่แก้รูปเดิม');imageUrl='';}
+          }else if((/(^|\.)google\.[^/]+$/i.test(link.hostname)&&/^\/(search|imghp)/.test(link.pathname)) || (/(^|\.)bing\.com$/i.test(link.hostname)&&link.pathname.startsWith('/images/search'))){
+            warnings.push('ลิงก์รูปของ '+id+' เป็นหน้าค้นหารูป — ไม่แก้รูปเดิม');imageUrl='';
+          }
+          if(imageUrl && imageUrl!==String(old.imageUrl||''))fields.imageUrl=imageUrl;
+        }catch{warnings.push('ลิงก์รูปคอลัมน์ F ไม่ถูกต้องสำหรับ '+id+' — ไม่แก้รูปเดิม');}
+      }
+
       // Column J optionally selects one of the configured customer-information templates.
       // Blank cells intentionally mean 'keep existing', not clear existing requirements.
       // Sheet J accepts human-readable template names; old IDs remain readable for compatibility.
@@ -165,7 +264,9 @@ class Shop {
         if(k==='price'){if(Number(old.price)!==v)fieldChanges.price={from:old.price,to:v};continue}
         if((v&&typeof v==='object'?JSON.stringify(v):String(v))!==(old[k]&&typeof old[k]==='object'?JSON.stringify(old[k]):String(old[k]??'')))fieldChanges[k]={from:old[k]??'',to:v};
       }
-      if(Object.keys(fieldChanges).length)changes.push({id,appName:app.name,category:String(categories.get(String(app.categoryId))||""),fields:fieldChanges,values:fields});
+      if(kind==='id_changed')fieldChanges.id={from:previousId,to:id};
+      if(kind==='new')fieldChanges.id={from:'(ไม่มีใน D1)',to:id};
+      if(Object.keys(fieldChanges).length)changes.push({id,kind,previousId,appId:String(app.id),appName:app.name,category:String(categories.get(String(app.categoryId))||""),fields:fieldChanges,values:fields});
     }
     return {changes,ignored,warnings,checked:ids.size,sheetSamples};
   }
@@ -199,6 +300,63 @@ class Shop {
   async v2Issue(owner,type,cfg){const required=Number(cfg.thresholds?.[type]??(type==='game'?15:10));if(!Number.isInteger(required)||required<1||required>100)err('threshold invalid');for(let cycle=0;cycle<10;cycle++){const available=await this.db.prepare('SELECT id,remaining_points FROM points_v2_stamps WHERE owner_id=? AND type=? AND ticket_id IS NULL AND remaining_points>0 ORDER BY created_at,id LIMIT 200').bind(owner,type).all();let total=(available.results||[]).reduce((a,x)=>a+Number(x.remaining_points||0),0);if(total<required)return;const ticketId=crypto.randomUUID(),earned=new Date(),expires=new Date(earned);expires.setUTCMonth(expires.getUTCMonth()+2);let need=required;const updates=[];for(const x of available.results){if(!need)break;const before=Number(x.remaining_points);const used=Math.min(need,before);updates.push(this.db.prepare('UPDATE points_v2_stamps SET remaining_points=? WHERE id=? AND remaining_points=? AND ticket_id IS NULL').bind(before-used,x.id,before));need-=used}const done=await this.db.batch([...updates,this.db.prepare('INSERT INTO points_v2_tickets(id,owner_id,type,earned_at,expires_at,status) VALUES(?,?,?,?,?,?)').bind(ticketId,owner,type,earned.toISOString(),expires.toISOString(),'AVAILABLE')]);if(done.slice(0,-1).some(x=>x.meta?.changes!==1))throw Error('แต้มเปลี่ยนระหว่างออกสิทธิ์ กรุณาตรวจประวัติบัตร')}}
 
  async route(r){const u=new URL(r.url),p=u.pathname.replace(/\/$/,'')||'/',m=r.method;
+  // v4.31 FAQ: public text only; admin-only writes; independent of catalog/Sheets.
+  if((p==='/faq'&&m==='GET')||(p==='/admin/faq'&&m==='PUT')){
+    if(m==='PUT')await this.admin(r);
+    const row=await this.db.prepare("SELECT value FROM shop_feature_config WHERE key='faq_v1'").first();
+    const current=row?JSON.parse(row.value):{revision:null,items:DEFAULT_FAQ_V431};
+    if(m==='GET')return respond({revision:current.revision,items:current.items.map(x=>({title:x.title,description:x.description}))});
+    const b=await this.body(r);if(!b||!Array.isArray(b.items)||b.items.length>100)err('FAQ ต้องเป็นรายการไม่เกิน 100 ข้อ');
+    if(b.expectedRevision!==current.revision)err('FAQ ถูกแก้ไขจากอีกหน้าต่าง กรุณาโหลดใหม่',409);
+    const items=b.items.map(x=>{if(!x||typeof x.title!=='string'||typeof x.description!=='string')err('ข้อมูล FAQ ไม่ถูกต้อง');const title=x.title.trim(),description=x.description.trim();if(!title||title.length>200||!description||description.length>3000)err('ชื่อไม่เกิน 200 และรายละเอียดไม่เกิน 3000 ตัวอักษร');return {title,description};});
+    const next={revision:crypto.randomUUID(),items};const raw=JSON.stringify(next);
+    const saved=row?await this.db.prepare("UPDATE shop_feature_config SET value=?,updated_at=CURRENT_TIMESTAMP WHERE key='faq_v1' AND value=?").bind(raw,row.value).run():await this.db.prepare("INSERT OR IGNORE INTO shop_feature_config(key,value) VALUES('faq_v1',?)").bind(raw).run();
+    if(saved.meta?.changes!==1)err('FAQ ถูกแก้ไขจากอีกหน้าต่าง กรุณาโหลดใหม่',409);return respond(next);
+  }
+
+  // v4.29 aggregate analytics, no IP, account or browser identifier retained.
+  if(p==='/analytics/visit'&&m==='POST'){
+    const b=await this.body(r);let category='';
+    if(b.categoryId!==null&&b.categoryId!==undefined){category=String(b.categoryId);const c=await this.catalog();if(!category||!(c?.categories||[]).some(x=>String(x.id)===category))err('Invalid category',400);}
+    const bucket=new Date().toISOString().slice(0,13)+':00:00Z';
+    await this.db.prepare('INSERT INTO ws429_analytics(bucket,category_id,count) VALUES(?,?,1) ON CONFLICT(bucket,category_id) DO UPDATE SET count=count+1').bind(bucket,category).run();return respond({ok:true});
+  }
+  if(p==='/admin/analytics'&&m==='GET'){
+    await this.admin(r);const cutoff=new Date(Date.now()-30*86400000).toISOString().slice(0,13)+':00:00Z';
+    const rows=await this.db.prepare("SELECT strftime('%H',bucket,'+7 hours') AS hour,SUM(count) AS n FROM ws429_analytics WHERE bucket>=? AND category_id='' GROUP BY hour").bind(cutoff).all();
+    const groups=await this.db.prepare("SELECT category_id,SUM(count) AS n FROM ws429_analytics WHERE bucket>=? AND category_id<>'' GROUP BY category_id ORDER BY n DESC").bind(cutoff).all();
+    const hours=Array(24).fill(0);for(const x of rows.results||[])hours[Number(x.hour)]=Number(x.n);
+    const c=await this.catalog(),names=new Map((c?.categories||[]).map(x=>[String(x.id),String(x.name)]));return respond({hours,categories:(groups.results||[]).map(x=>({name:names.get(x.category_id)||'หมวดที่ถูกลบ',count:Number(x.n)}))});
+  }
+
+  if(p==='/admin/profit-report'&&m==='POST'){
+    await this.admin(r);
+    const b=await this.body(r);
+    const date=String(b.date||wsThaiDay(new Date()));
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date))err('วันที่ไม่ถูกต้อง');
+    return respond(await wsPublishProfitDay(this.env,date));
+  }
+  if(p==='/admin/profit-summary'&&m==='GET'){
+    await this.admin(r);
+    return respond(await wsProfitSummary(this.db));
+  }
+  if(p==='/admin/costs/import'&&m==='POST'){
+    await this.admin(r);
+    const c=await this.catalog();if(!c)err('ไม่มีรายการสินค้า',404);
+    const ids=new Set((c.packages||[]).map(x=>String(x.id)));
+    const rows=await this.readSheetProductRows();
+    const updates=[];let skipped=0;
+    for(const row of rows){
+      if(!ids.has(String(row.id))){skipped++;continue;}
+      const raw=String(row.cost??'').trim().replace(/,/g,'');
+      if(!raw){skipped++;continue;}
+      const val=Number(raw);
+      if(!Number.isFinite(val)||val<0||val>10000000)err('ต้นทุนไม่ถูกต้อง ID '+row.id);
+      updates.push(this.db.prepare('INSERT INTO shop_package_costs(package_id,cost) VALUES(?,?) ON CONFLICT(package_id) DO UPDATE SET cost=excluded.cost,updated_at=CURRENT_TIMESTAMP').bind(String(row.id),val));
+    }
+    for(let i=0;i<updates.length;i+=70)await this.db.batch(updates.slice(i,i+70));
+    return respond({success:true,updated:updates.length,skipped});
+  }
  // Public guide and storefront action stats (no admin access to private orders).
  if(p==='/store-guide'&&m==='GET'){
    const row=await this.db.prepare("SELECT value FROM shop_feature_config WHERE key='store_guide_v1'").first();
@@ -233,63 +391,113 @@ class Shop {
    return respond({ok:true});
  }
  if(p==='/store-best-sellers'&&m==='GET'){
-   const rows=await this.db.prepare(`SELECT CAST(json_extract(item.value,'$.appId') AS TEXT) AS appId,
-     COALESCE(SUM(CASE WHEN CAST(COALESCE(json_extract(item.value,'$.qty'),json_extract(item.value,'$.quantity'),1) AS INTEGER) BETWEEN 1 AND 100
-      THEN CAST(COALESCE(json_extract(item.value,'$.qty'),json_extract(item.value,'$.quantity'),1) AS INTEGER) ELSE 1 END),0) AS units
+   const rows=await this.db.prepare(`WITH purchased AS (
+     SELECT item.value AS v, CASE WHEN CAST(COALESCE(json_extract(item.value,'$.qty'),json_extract(item.value,'$.quantity'),1) AS INTEGER) BETWEEN 1 AND 100
+       THEN CAST(COALESCE(json_extract(item.value,'$.qty'),json_extract(item.value,'$.quantity'),1) AS INTEGER) ELSE 1 END AS units
      FROM orders o JOIN json_each(o.payload,'$.items') AS item
-     WHERE julianday(o.created_at)>=julianday('now','-7 days')
-       AND json_extract(o.payload,'$.status') IN ('READY_FOR_DELIVERY','COMPLETED')
-       AND json_extract(item.value,'$.appId') IS NOT NULL
-     GROUP BY appId ORDER BY units DESC LIMIT 20`).all();
-   return respond({apps:(rows.results||[]).filter(x=>x.appId&&x.appId!=='promo-combo').map(x=>({appId:x.appId,units:Number(x.units||0)})),periodDays:7});
+     WHERE julianday(o.created_at)>=julianday('now','-7 days') AND julianday(o.created_at)<=julianday('now')
+       AND UPPER(COALESCE(json_extract(o.payload,'$.status'),'')) IN ('READY_FOR_DELIVERY','COMPLETED')
+   ) SELECT CAST(json_extract(v,'$.appId') AS TEXT) AS appId,SUM(units) AS units
+     FROM purchased WHERE json_extract(v,'$.appId') IS NOT NULL AND json_extract(v,'$.appId')<>'promo-combo'
+     GROUP BY appId ORDER BY units DESC,appId ASC`).all();
+   return respond({apps:(rows.results||[]).filter(x=>x.appId).map(x=>({appId:x.appId,units:Number(x.units||0)})),periodDays:7});
  }
  if(p==='/store-stats'&&m==='GET'){
-   // Count each browser once across WEB + LINE, even if it interacted with both channels.
-   const interest=await this.db.prepare('SELECT COUNT(DISTINCT visitor_id) AS n FROM shop_purchase_interest').first();
-   // Existing visitors table records browser-based visits across the storefront.
+   // v4.15: Public shop statistics are calculated from the central D1 database.
+   // Count completed/ready-to-deliver order IDs once, including LINE orders saved in D1.
+   // Pending, processing, and cancelled orders are not completed sales.
+   const soldOrders=await this.db.prepare(`SELECT COUNT(*) AS n FROM orders
+     WHERE UPPER(COALESCE(json_extract(payload,'$.status'),'')) IN ('READY_FOR_DELIVERY','COMPLETED')`).first();
    const visits=await this.db.prepare('SELECT COUNT(*) AS n FROM visitors').first();
-   // Only delivered/ready orders contribute to sold quantities. Never conflate clicks with sales.
-   const sold=await this.db.prepare(`SELECT COALESCE(SUM(CASE WHEN CAST(COALESCE(json_extract(item.value,'$.qty'),json_extract(item.value,'$.quantity'),1) AS INTEGER) BETWEEN 1 AND 100 THEN CAST(COALESCE(json_extract(item.value,'$.qty'),json_extract(item.value,'$.quantity'),1) AS INTEGER) ELSE 1 END),0) AS n FROM orders o JOIN json_each(o.payload,'$.items') item WHERE json_extract(o.payload,'$.status') IN ('READY_FOR_DELIVERY','COMPLETED')`).first();
-   return respond({purchaseInterest:Number(interest?.n||0),visitors:Number(visits?.n||0),soldUnits:Number(sold?.n||0),note:'Purchase actions and visits count browsers, not verified people; sold units use delivered orders.'});
+   // This is the number of available packages, NOT available inventory quantity.
+   // Reuse the same package eligibility rules applied by calculateCart().
+   const catalog=await this.catalog();
+   const availablePackages=Array.isArray(catalog?.packages)
+     ? catalog.packages.filter(pkg=>pkg && this.available(pkg)).length : 0;
+   // Backwards-compatible fields for older clients still using /store-stats.
+   const allOrders=await this.db.prepare(`SELECT COUNT(*) AS n FROM orders
+     WHERE COALESCE(UPPER(json_extract(payload,'$.status')),'') <> 'CANCELLED'`).first();
+   const soldUnits=await this.db.prepare(`SELECT COALESCE(SUM(CASE WHEN CAST(COALESCE(json_extract(item.value,'$.qty'),json_extract(item.value,'$.quantity'),1) AS INTEGER) BETWEEN 1 AND 100 THEN CAST(COALESCE(json_extract(item.value,'$.qty'),json_extract(item.value,'$.quantity'),1) AS INTEGER) ELSE 1 END),0) AS n FROM orders o JOIN json_each(o.payload,'$.items') item WHERE json_extract(o.payload,'$.status') IN ('READY_FOR_DELIVERY','COMPLETED')`).first();
+   return respond({
+     soldOrders:Number(soldOrders?.n||0),visitors:Number(visits?.n||0),availablePackages,
+     orderCount:Number(allOrders?.n||0),purchaseInterest:Number(allOrders?.n||0),soldUnits:Number(soldUnits?.n||0),
+     countMode:'fulfilled-order-ids',
+     note:'Sold orders count unique fulfilled D1 order IDs (web + LINE). Available packages count purchasable package entries, not stock quantity.'
+   });
  }
- // Public reviews saved centrally; D1 migration is required before deployment.
+ // v4.17: Review attachments are separate D1 records, preserving old image_key reviews.
+ const reviewImagesFor=async(rows)=>{
+   const map=new Map();
+   for(const row of rows)map.set(row.id,[]);
+   if(rows.length){
+     const ids=rows.map(x=>x.id);
+     // Review lists are <=200. D1 supports parameterized IN queries.
+     const binds=ids.map(()=>'?').join(',');
+     const results=await this.db.prepare(`SELECT review_id,image_key,position FROM shop_review_images WHERE review_id IN (${binds}) ORDER BY position`).bind(...ids).all();
+     for(const row of results.results||[])if(map.has(row.review_id))map.get(row.review_id).push(mediaUrl(r,row.image_key));
+   }
+   return rows.map(row=>{
+     const urls=map.get(row.id)||[];
+     // Old single-image reviews remain visible without migration of the image data.
+     if(!urls.length&&row.image_key)urls.push(mediaUrl(r,row.image_key));
+     return {id:row.id,author:row.author,rating:row.rating,text:row.text,date:row.created_at,hidden:!!row.hidden,imageUrl:urls[0]||null,imageUrls:urls};
+   });
+ };
  if(p==='/reviews'&&m==='GET'){
-   const rows=await this.db.prepare('SELECT id,author,rating,text,image_key,created_at FROM shop_reviews WHERE hidden=0 ORDER BY created_at DESC LIMIT 100').all();
-   return respond({reviews:(rows.results||[]).map(x=>({id:x.id,author:x.author,rating:x.rating,text:x.text,date:x.created_at,hidden:false,imageUrl:x.image_key?mediaUrl(r,x.image_key):null}))});
+   const rows=await this.db.prepare('SELECT id,author,rating,text,hidden,image_key,created_at FROM shop_reviews WHERE hidden=0 ORDER BY created_at DESC LIMIT 100').all();
+   return respond({reviews:await reviewImagesFor(rows.results||[])});
  }
  if(p==='/reviews'&&m==='POST'){
-   // Single multipart request avoids orphan public uploads. 5 MB review image maximum.
    const ct=r.headers.get('Content-Type')||'';
-   let b,image=null;
+   let b,images=[];
    if(ct.includes('multipart/form-data')){
-     const form=await r.formData();b={author:form.get('author'),text:form.get('text'),rating:form.get('rating'),keepDays:form.get('keepDays')};
-     image=form.get('image');if(!(image instanceof File)||!image.size)image=null;
+     const form=await r.formData();b={author:form.get('author'),text:form.get('text'),rating:form.get('rating')};
+     // New client uses images[]; accept the old image key for compatibility.
+     images=[...form.getAll('images[]'),...form.getAll('image')].filter(x=>x instanceof File&&x.size>0);
    }else b=await this.body(r);
    const author=String(b.author||'').trim(),bodyText=String(b.text||'').trim(),rating=Number(b.rating);
    if(author.length<2||author.length>60||bodyText.length<4||bodyText.length>700||!Number.isInteger(rating)||rating<1||rating>5)err('ชื่อ รีวิว หรือคะแนนไม่ถูกต้อง');
-   let key=null;
-   if(image){
-     checkMedia(image,350000); // The browser reduces each original (<=5MB) to <=350 KB.
-     key=mediaKey('reviews',MEDIA_TYPES[image.type]);
-     // Review images are retained until the administrator deletes their review.
-     await saveD1Media(this.db,key,image,null,null);
+   if(images.length>4)err('แนบรูปรีวิวได้สูงสุด 4 รูป',413);
+   for(const image of images)checkMedia(image,350000); // Each browser-compressed image <=350KB.
+   const id='db-'+crypto.randomUUID(),keys=[];
+   try{
+     for(const image of images){
+       const key=mediaKey('reviews',MEDIA_TYPES[image.type]);
+       await saveD1Media(this.db,key,image,null,null);keys.push(key);
+     }
+     await this.db.prepare('INSERT INTO shop_reviews(id,author,rating,text,image_key) VALUES(?,?,?,?,?)').bind(id,author,rating,bodyText,null).run();
+     for(let i=0;i<keys.length;i++)await this.db.prepare('INSERT INTO shop_review_images(review_id,image_key,position) VALUES(?,?,?)').bind(id,keys[i],i).run();
+   }catch(e){
+     // Prevent half-created reviews and orphaned photos on partial failure.
+     await this.db.prepare('DELETE FROM shop_review_images WHERE review_id=?').bind(id).run().catch(()=>{});
+     await this.db.prepare('DELETE FROM shop_reviews WHERE id=?').bind(id).run().catch(()=>{});
+     for(const key of keys)await this.db.prepare('DELETE FROM shop_media WHERE media_key=?').bind(key).run().catch(()=>{});
+     throw e;
    }
-   const id='db-'+crypto.randomUUID();
-   try{await this.db.prepare('INSERT INTO shop_reviews(id,author,rating,text,image_key) VALUES(?,?,?,?,?)').bind(id,author,rating,bodyText,key).run()}
-   catch(e){if(key)await this.db.prepare('DELETE FROM shop_media WHERE media_key=?').bind(key).run().catch(()=>{});throw e}
-   return respond({success:true,id,imageUrl:key?mediaUrl(r,key):null},201);
+   return respond({success:true,id,imageUrl:keys[0]?mediaUrl(r,keys[0]):null,imageUrls:keys.map(k=>mediaUrl(r,k))},201);
  }
  if(p==='/admin/reviews'&&m==='GET'){
-   await this.admin(r);const rows=await this.db.prepare('SELECT id,author,rating,text,hidden,image_key,created_at FROM shop_reviews ORDER BY created_at DESC LIMIT 200').all();
-   return respond({reviews:(rows.results||[]).map(x=>({id:x.id,author:x.author,rating:x.rating,text:x.text,hidden:!!x.hidden,date:x.created_at,imageUrl:x.image_key?mediaUrl(r,x.image_key):null}))});
+   await this.admin(r);
+   const rows=await this.db.prepare('SELECT id,author,rating,text,hidden,image_key,created_at FROM shop_reviews ORDER BY created_at DESC LIMIT 200').all();
+   return respond({reviews:await reviewImagesFor(rows.results||[])});
  }
  if(p.startsWith('/admin/reviews/')&&(m==='PATCH'||m==='DELETE')){
    await this.admin(r);const id=decodeURIComponent(p.slice('/admin/reviews/'.length));
    if(!/^db-[a-f0-9-]{36}$/.test(id))err('Review ID invalid');
-   const oldReview=m==='DELETE'?await this.db.prepare('SELECT image_key FROM shop_reviews WHERE id=?').bind(id).first():null;
-   const result=m==='PATCH'?await this.db.prepare('UPDATE shop_reviews SET hidden=CASE WHEN hidden=0 THEN 1 ELSE 0 END WHERE id=?').bind(id).run():await this.db.prepare('DELETE FROM shop_reviews WHERE id=?').bind(id).run();
-   if(result.meta?.changes&&oldReview?.image_key)await this.db.prepare('DELETE FROM shop_media WHERE media_key=?').bind(oldReview.image_key).run().catch(e=>console.error('Review media cleanup:',e));
-   if(!result.meta?.changes)err('ไม่พบรีวิว',404);return respond({success:true});
+   if(m==='PATCH'){
+     const result=await this.db.prepare('UPDATE shop_reviews SET hidden=CASE WHEN hidden=0 THEN 1 ELSE 0 END WHERE id=?').bind(id).run();
+     if(!result.meta?.changes)err('ไม่พบรีวิว',404);return respond({success:true});
+   }
+   const oldReview=await this.db.prepare('SELECT image_key FROM shop_reviews WHERE id=?').bind(id).first();
+   if(!oldReview)err('ไม่พบรีวิว',404);
+   const images=await this.db.prepare('SELECT image_key FROM shop_review_images WHERE review_id=?').bind(id).all();
+   await this.db.batch([
+     this.db.prepare('DELETE FROM shop_review_images WHERE review_id=?').bind(id),
+     this.db.prepare('DELETE FROM shop_reviews WHERE id=?').bind(id)
+   ]);
+   const keys=[oldReview.image_key,...(images.results||[]).map(x=>x.image_key)].filter(Boolean);
+   for(const key of keys)await this.db.prepare('DELETE FROM shop_media WHERE media_key=?').bind(key).run().catch(e=>console.error('Review media cleanup:',e));
+   return respond({success:true});
  }
  if(p.startsWith('/media/')&&m==='GET'){
    const key=decodeURIComponent(p.slice('/media/'.length));
@@ -311,7 +519,7 @@ class Shop {
    const expiresAt=await saveD1Media(this.db,key,file,keepDays,orderId);
    return respond({url:mediaUrl(r,key),expiresAt},201);
  }
- if(p==='/health')return respond({ok:true,backend:'cloudflare-d1',version:'v4.10-guide-gallery-weekly-sales-20261122',mediaStorage:'d1',reviewImages:true});
+ if(p==='/health')return respond({ok:true,backend:'cloudflare-d1',version:'v4.27-sheet-id-reconcile-20261123',mediaStorage:'d1',reviewImages:true,reviewMultiImage:true,reviewImageLimit:4,statsMode:'soldOrders-visitors-availablePackages'});
  if(p==='/auth/bootstrap'&&m==='POST'){if(!this.env.ADMIN_BOOTSTRAP_SECRET||!safeCompare(r.headers.get('X-Bootstrap-Secret'),this.env.ADMIN_BOOTSTRAP_SECRET))err('Unauthorized',403);const already=await this.db.prepare("SELECT id FROM users WHERE role='admin' LIMIT 1").first();if(already)err('มีบัญชีแอดมินแล้ว',409);return respond({user:await this.authCreate(await this.body(r),'admin')},201)}
  if(p==='/auth/register'&&m==='POST'){
     const b=await this.body(r);
@@ -523,11 +731,47 @@ class Shop {
     if(!saved.meta?.changes)err('มีคนแก้ข้อมูลร้านพร้อมกัน กรุณาลองใหม่',409);
     return respond({success:true,revision:next.revision,updatedAt:next.updatedAt,key});
   }
+  // V4.27: new package created inside Admin should continue the latest
+  // sheet ID family for its category, rather than falling back to pkg-timestamp.
+  if(p==='/admin/catalog/next-package-id'&&m==='GET'){
+    await this.admin(r);
+    const c=await this.catalog();if(!c)err('ไม่มีแค็ตตาล็อก',404);
+    const appId=String(u.searchParams.get('appId')||'');
+    const app=(c.apps||[]).find(a=>String(a.id)===appId);
+    const category=(c.categories||[]).find(cat=>String(cat.id)===String(app?.categoryId));
+    if(!app||!category)err('ไม่พบแอปหรือหมวดที่เลือก',404);
+    const rows=await this.readSheetProductRows();
+    const ids=rows.map(x=>String(x.id||'').trim()).filter(Boolean);
+    ids.push(...(c.packages||[]).map(x=>String(x.id||'').trim()).filter(Boolean));
+    const categoryIds=rows.filter(x=>String(x.category||'').trim()===String(category.name||'').trim())
+      .map(x=>String(x.id||'').trim()).filter(Boolean);
+    const recognized=categoryIds.slice().reverse().find(id=>/^(?:C\d+|ID_\d+_\d+)$/i.test(id));
+    let proposed=null,source='sheet';
+    if(recognized){
+      const parsed=recognized.match(/^(C)(\d+)$/i)||recognized.match(/^(ID_\d+_)(\d+)$/i);
+      const prefix=parsed[1],width=parsed[2].length;
+      let max=0;
+      for(const id of ids){
+        if(!id.startsWith(prefix))continue;
+        const suffix=id.slice(prefix.length);
+        if(/^\d+$/.test(suffix))max=Math.max(max,Number(suffix));
+      }
+      const used=new Set(ids);
+      do {max++;proposed=prefix+String(max).padStart(width,'0')}while(used.has(proposed));
+    }else{
+      // Existing shops with no C###/ID_... family keep legacy ID format.
+      // Collision check still applies, including sheet IDs.
+      source='legacy-fallback';
+      const used=new Set(ids);
+      do{proposed='pkg-'+Date.now()+'-'+crypto.randomUUID().slice(0,8)}while(used.has(proposed));
+    }
+    return respond({success:true,id:proposed,source,category:String(category.name)});
+  }
   if(p==='/catalog/import-preview'&&m==='POST'){
     await this.admin(r);const c=await this.catalog();if(!c)err('ไม่พบข้อมูลสินค้า',404);
     const rows=await this.readSheetProductRows();const check=this.compareSheets(c,rows);
     const digest=await hash(JSON.stringify(check.changes));
-    return respond({revision:c.revision,previewDigest:digest,checked:check.checked,changes:check.changes.map(({id,appName,category,fields})=>({id,appName,category,fields})),ignored:check.ignored.slice(0,30),ignoredCount:check.ignored.length,warnings:check.warnings.slice(0,50),warningCount:check.warnings.length,sheetSamples:check.sheetSamples,source:"Apps Script /exec read only",readAt:new Date().toISOString()});
+    return respond({revision:c.revision,previewDigest:digest,checked:check.checked,changes:check.changes.map(({id,kind,previousId,appName,category,fields})=>({id,kind,previousId,appName,category,fields})),ignored:check.ignored.slice(0,30),ignoredCount:check.ignored.length,warnings:check.warnings.slice(0,50),warningCount:check.warnings.length,sheetSamples:check.sheetSamples,source:"Apps Script /exec read only",readAt:new Date().toISOString()});
   }
   if(p==='/catalog/import-confirm'&&m==='POST'){
     await this.admin(r);const b=await this.body(r),c=await this.catalog();
@@ -542,13 +786,38 @@ class Shop {
     const available=new Map(check.changes.map(x=>[String(x.id),x]));
     if(approved.some(id=>!available.has(id)))err('มี ID ไม่ตรงกับรายการ Preview กรุณาตรวจใหม่',409);
     const byId=new Map(approved.map(id=>[id,available.get(id)]));
-    const next={...c,packages:c.packages.map(pkg=>byId.has(String(pkg.id))?{...pkg,...byId.get(String(pkg.id)).values}:pkg),revision:crypto.randomUUID(),updatedAt:new Date().toISOString()};
+    const renames=new Map();
+    for(const item of byId.values())if(item.kind==='id_changed')renames.set(item.previousId,item.id);
+    const finalIds=new Set(),packages=[];
+    for(const pkg of c.packages){
+      const replacement=renames.has(String(pkg.id))?byId.get(renames.get(String(pkg.id))):byId.get(String(pkg.id));
+      const updated=replacement?{...pkg,...replacement.values,id:replacement.id}:pkg;
+      if(finalIds.has(String(updated.id)))err('ID ซ้ำระหว่างอัปเดต: '+updated.id,409);
+      finalIds.add(String(updated.id));packages.push(updated);
+    }
+    for(const item of byId.values())if(item.kind==='new'){
+      if(finalIds.has(item.id))err('ID ใหม่ซ้ำ: '+item.id,409);
+      finalIds.add(item.id);
+      packages.push({id:item.id,appId:item.appId,...item.values});
+    }
+    if(packages.length>5000)err('จำนวนแพ็กเกจเกินขอบเขตที่รองรับ',413);
+    // Promotions point to current package IDs; old orders keep their historical IDs.
+    const promotions=JSON.parse(JSON.stringify(c.promotions||{}));
+    if(Array.isArray(promotions.combos))for(const combo of promotions.combos){
+      if(Array.isArray(combo.packageIds))combo.packageIds=combo.packageIds.map(id=>renames.get(String(id))||id);
+    }
+    const next={...c,packages,promotions,revision:crypto.randomUUID(),updatedAt:new Date().toISOString()};
+    if(JSON.stringify(next).length>1800000)err('ข้อมูลสินค้ามากเกินไป',413);
     const saved=await this.db.prepare('UPDATE catalog SET payload=? WHERE id=1 AND payload=?').bind(JSON.stringify(next),JSON.stringify(c)).run();
     if(!saved.meta?.changes)err('ข้อมูล D1 เปลี่ยนระหว่างนำเข้า กรุณาลองใหม่',409);
+    // Preserve historical cost IDs for past orders, clone costs for the new ID.
+    for(const [oldId,newId] of renames){
+      await this.db.prepare('INSERT OR IGNORE INTO shop_package_costs(package_id,cost) SELECT ?,cost FROM shop_package_costs WHERE package_id=?').bind(newId,oldId).run();
+    }
     // DO NOT call sheetSync here: Google Sheets is the source of this import.
-    return respond({success:true,updated:approved.length,revision:next.revision});
+    return respond({success:true,updated:approved.length,renamed:renames.size,added:[...byId.values()].filter(x=>x.kind==='new').length,revision:next.revision});
   }
- if(p==='/catalog'&&m==='GET'){const c=await this.catalog();const result=respond({payload:c?this.publicCatalog(c):null,updated_at:c?.updatedAt||null});result.headers.set('Cache-Control','public,max-age=30,stale-while-revalidate=120');return result}
+ if(p==='/catalog'&&m==='GET'){const c=await this.catalog();const result=respond({payload:c?this.ws429PublicCatalog(c):null,updated_at:c?.updatedAt||null});result.headers.set('Cache-Control','public,max-age=30,stale-while-revalidate=120');return result}
  if(p==='/catalog'&&m==='PUT'){await this.admin(r);const b=await this.body(r),current=await this.catalog();if((b.expectedRevision??null)!==(current?.revision??null))err('ข้อมูลร้านถูกเปลี่ยนแล้ว กรุณาโหลดใหม่',409);const c={...this.publicCatalog(b.payload),revision:crypto.randomUUID(),updatedAt:new Date().toISOString()};c.formTemplates={...(c.formTemplates||{}),deliveryTemplates:{...(current?.formTemplates?.deliveryTemplates||{})}};if(JSON.stringify(c).length>1800000)err('ข้อมูลร้านใหญ่เกินไป กรุณาใช้ลิงก์รูปแทนภาพ Base64',413);await this.db.prepare('INSERT INTO catalog(id,payload) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload').bind(JSON.stringify(c)).run();let sheet={status:'not_configured'};try{sheet=await this.sheetSync(c)}catch(e){sheet={status:'failed',error:String(e.message)};await this.db.prepare('INSERT INTO sheet_jobs(id,payload,error) VALUES(?,?,?)').bind(c.revision,JSON.stringify(c),sheet.error).run()}return respond({payload:c,updated_at:c.updatedAt,sheet})}
  if(p==='/sync/sheets/retry'&&m==='POST'){await this.admin(r);const rows=await this.db.prepare('SELECT * FROM sheet_jobs ORDER BY rowid LIMIT 5').all(),results=[];for(const row of rows.results){try{await this.sheetSync(JSON.parse(row.payload));await this.db.prepare('DELETE FROM sheet_jobs WHERE id=?').bind(row.id).run();results.push({id:row.id,ok:true})}catch(e){results.push({id:row.id,ok:false,error:String(e.message)})}}return respond({results})}
  if(p==='/orders'&&m==='POST'){const b=await this.body(r),o=b.order;if(!o||!Array.isArray(o.items)||!o.items.length||o.items.length>100)err('รายการสินค้าไม่ถูกต้อง');if(!/^[a-f0-9]{64}$/.test(b.token||''))err('Missing order access token');if(!/^[A-Za-z0-9_-]{1,36}$/.test(o.id||''))err('Order ID invalid');const existing=await this.db.prepare('SELECT payload FROM orders WHERE id=?').bind(o.id).first();if(existing){const x=JSON.parse(existing.payload);if(x.token!==b.token)err('Order ID exists',409);return respond({order:this.customerOrder(x)})}const c=await this.catalog();if(!c)err('ยังไม่มีข้อมูลสินค้าในระบบกลาง',503);const priced=this.calculateCart(c,o.items);if(!Number.isFinite(Number(o.total))||Math.round(Number(o.total)*100)!==Math.round(priced.total*100))err('ราคาสินค้าเปลี่ยน กรุณารีเฟรชตะกร้า',409);const customer=await this.user(r,true);if(o.slipImg&&!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(o.slipImg))err('รูปสลิปไม่ถูกต้อง');if(o.slipImg&&o.slipImg.length>350000)err('สลิปใหญ่เกินไป กรุณาเลือกรูปที่ย่อแล้วไม่เกิน 250 KB',413);const order={id:o.id,date:new Date().toLocaleString('th-TH',{timeZone:'Asia/Bangkok'}),createdAt:new Date().toISOString(),items:priced.items,total:priced.total,paymentMethod:String(o.paymentMethod||''),source:(String(o.paymentMethod||'').toLowerCase().includes('line')?'LINE_OA':'WEBSITE'),customerRequirements:o.customerRequirements||{},slipImg:o.slipImg||'',slipSubmittedAt:o.slipImg?new Date().toISOString():null,status:o.slipImg?'VERIFYING_SLIP':'AWAITING_PAYMENT',deliveryData:'',deliveryImages:[],revision:crypto.randomUUID(),token:b.token,...(customer?{userId:customer.id}:{})};await this.db.prepare('INSERT INTO orders(id,user_id,payload,created_at) VALUES(?,?,?,?)').bind(order.id,customer?.id||null,JSON.stringify(order),order.createdAt).run();return respond({order:this.customerOrder(order)},201)}
@@ -577,6 +846,12 @@ class Shop {
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil((async () => {
+      // 16:59 UTC is 23:59 Thailand: save daily profit snapshot to Sheets, never modify the catalog.
+      if(event.cron==='59 16 * * *'){
+        const today=wsThaiDay(new Date(event.scheduledTime||Date.now()));
+        console.log('Daily profit saved',await wsPublishProfitDay(env,today));
+        return;
+      }
       const featureConfig = await new Shop(env).pointsConfig();
       await env.DB.prepare("UPDATE points_v2_tickets SET status='EXPIRED' WHERE status='AVAILABLE' AND expires_at<=?").bind(new Date().toISOString()).run();
       // Delete only expired rows in small daily batches; preserve orders/reviews metadata.
@@ -637,7 +912,7 @@ export default {
       const path = new URL(r.url).pathname;
 
       if (
-        ['/auth/login', '/auth/register', '/orders', '/points/v2/guest/create', '/points/v2/guest', '/points/v2/claim', '/reviews', '/store-interest'].includes(path) &&
+        ['/auth/login', '/auth/register', '/orders', '/points/v2/guest/create', '/points/v2/guest', '/points/v2/claim', '/reviews', '/store-interest', '/analytics/visit'].includes(path) &&
         r.method === 'POST' &&
         env.RATE_LIMITER
       ) {
