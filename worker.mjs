@@ -2,6 +2,8 @@
 const respond=(data,status=200,extra={})=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',...extra}});
 const err=(msg,status=400)=>{throw Object.assign(new Error(msg),{status})};
 const fail = err;
+function ws441Active(p,now=Date.now()){if(p.startAt==null&&p.endAt==null)return true;const a=Date.parse(p.startAt),b=Date.parse(p.endAt);return Number.isFinite(a)&&Number.isFinite(b)&&a<b&&now>=a&&now<b;}
+
 const clean=(v)=>JSON.parse(JSON.stringify(v));
 const encode=s=>new TextEncoder().encode(s);
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
@@ -39,7 +41,7 @@ async function wsProfitSummary(db,day=null){
   const cat=catRow?JSON.parse(catRow.payload):{};
   const apps=new Map((cat.apps||[]).map(a=>[String(a.id),a]));
   const cats=new Map((cat.categories||[]).map(c=>[String(c.id),String(c.name)]));
-  let revenue=0,cost=0,orders=0,missingCostItems=0;
+  let revenue=0,cost=0,orders=0,missingCostItems=0,knownRevenue=0; const missingItems=new Map();
   const byTab=new Map();
   for(const row of raw.results||[]){
     const o=JSON.parse(row.payload);
@@ -50,7 +52,7 @@ async function wsProfitSummary(db,day=null){
     if(Number.isFinite(orderRevenue))revenue+=orderRevenue;
     const items=Array.isArray(o.items)?o.items:[];
     const valueOf=items.reduce((s,i)=>s+Number(i.price||0)*Math.max(1,Number(i.qty??i.quantity??1)||1),0);
-    if(!items.length){missingCostItems++;continue;}
+    if(!items.length){missingCostItems++;missingItems.set('order:'+row.id,{name:'ออเดอร์ '+row.id+' ไม่มีรายการสินค้า',qty:1});continue;}
     for(const item of items){
       const id=String(item.id||'');const qty=Math.max(1,Number(item.qty??item.quantity??1)||1);
       const app=apps.get(String(item.appId));const tab=cats.get(String(app?.categoryId))||'ไม่ระบุหมวด';
@@ -59,20 +61,22 @@ async function wsProfitSummary(db,day=null){
       entry._orders.add(String(o.id||row.id));entry.orders=entry._orders.size;
       const share=valueOf>0?orderRevenue*(Number(item.price||0)*qty/valueOf):orderRevenue/items.length;
       entry.revenue+=share;
-      if(costMap.has(id)){
-        const itemCost=costMap.get(id)*qty;
-        cost+=itemCost;entry.cost+=itemCost;
-      }else{missingCostItems++;entry.missing++;}
+      const ids=item.promotionType==='combo'&&Array.isArray(item.promotionPackageIds)?item.promotionPackageIds.map(String):[id];
+      const missing=ids.filter(k=>!costMap.has(k)||!Number.isFinite(costMap.get(k))||costMap.get(k)<0);
+      if(ids.length&&!missing.length){
+        const itemCost=ids.reduce((sum,k)=>sum+costMap.get(k),0)*qty;
+        knownRevenue+=share;entry.knownRevenue=(entry.knownRevenue||0)+share;cost+=itemCost;entry.cost+=itemCost;
+      }else{missingCostItems++;entry.missing++;for(const k of missing.length?missing:[id]){const pkg=(cat.packages||[]).find(p=>String(p.id)===k);const a=apps.get(String(pkg?.appId));const label=[a?.name||item.appName,pkg?.groupName||item.groupName,pkg?.name||item.name].filter(Boolean).join(' / ');const prev=missingItems.get(k)||{id:k,name:label||k,qty:0};prev.qty+=qty;missingItems.set(k,prev);}}
       byTab.set(tab,entry);
     }
   }
-  return {orders,revenue:wsMoney(revenue),cost:wsMoney(cost),profit:missingCostItems?null:wsMoney(revenue-cost),missingCostItems,
-    byTab:[...byTab.values()].map(v=>({tab:v.tab,orders:v.orders,revenue:wsMoney(v.revenue),cost:wsMoney(v.cost),missing:v.missing,profit:v.missing?null:wsMoney(v.revenue-v.cost)}))};
+  return {orders,revenue:wsMoney(revenue),cost:wsMoney(cost),profit:wsMoney(knownRevenue-cost),knownRevenue:wsMoney(knownRevenue),missingCostItems,missingItems:[...missingItems.values()],
+    byTab:[...byTab.values()].map(v=>({tab:v.tab,orders:v.orders,revenue:wsMoney(v.revenue),cost:wsMoney(v.cost),missing:v.missing,profit:wsMoney((v.knownRevenue||0)-v.cost),knownRevenue:wsMoney(v.knownRevenue||0)}))};
 }
 async function wsPublishProfitDay(env,day){
   if(!env.SHEETS_WEBAPP_URL||!env.SYNC_SHARED_SECRET)throw Error('Sheets daily profit not configured');
   const d=await wsProfitSummary(env.DB,day);
-  const response=await fetch(env.SHEETS_WEBAPP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'daily_profit_summary',syncToken:env.SYNC_SHARED_SECRET,date:day,orders:d.orders,revenue:d.revenue,cost:d.cost,profit:d.profit,missingCostItems:d.missingCostItems,categories:d.byTab})});
+  const response=await fetch(env.SHEETS_WEBAPP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'daily_profit_summary',syncToken:env.SYNC_SHARED_SECRET,date:day,orders:d.orders,revenue:d.revenue,cost:d.cost,profit:d.missingCostItems?null:d.profit,missingCostItems:d.missingCostItems,categories:d.byTab.map(v=>({...v,profit:v.missing?null:v.profit}))})});
   const payload=await response.json();
   if(!response.ok||!payload.success)throw Error('Daily profit Sheets write failed: '+JSON.stringify(payload));
   return {date:day,...payload};
@@ -106,13 +110,13 @@ class Shop {
       const qty=Number(i.qty??i.quantity??1);
       if(!Number.isInteger(qty)||qty<1||qty>100)fail('จำนวนสินค้าไม่ถูกต้อง');
       if(i.promotionType==='combo'){
-        const combo=combos.find(x=>String(x.id)===String(i.promotionId)&&x.enabled!==false);
-        if(!combo||!Array.isArray(combo.packageIds)||combo.packageIds.length!==2)fail('โปรโมชั่นจับคู่ไม่พร้อมขาย');
+        const combo=combos.find(x=>String(x.id)===String(i.promotionId)&&x.enabled!==false&&ws441Active(x));
+        if(!combo||!Array.isArray(combo.packageIds)||![1,2,3].includes(combo.packageIds.length)||new Set(combo.packageIds.map(String)).size!==combo.packageIds.length)fail('โปรโมชั่นจับคู่ไม่พร้อมขาย');
         if(combo.packageIds.some(id=>!packs.some(p=>String(p.id)===String(id)&&this.available(p))))fail('แพ็กเกจในโปรโมชั่นไม่พร้อมขาย');
         const price=Number(combo.price);
         if(!Number.isFinite(price)||price<0)fail('ราคาโปรโมชั่นไม่ถูกต้อง');
         subtotal+=Math.round(price*100)*qty;
-        return {id:'promo-combo-'+combo.id,name:String(combo.name||'โปรโมชั่นจับคู่'),appId:'promo-combo',appName:'โปรโมชั่นจับคู่',price,qty,promotionType:'combo',promotionId:combo.id,promotionPackageIds:combo.packageIds};
+        return {id:'promo-combo-'+combo.id,name:String(combo.name||'โปรโมชั่นจับคู่'),appId:'promo-combo',appName:'โปรโมชั่นจับคู่',price,qty,promotionType:'combo',promotionId:combo.id,promotionPackageIds:combo.packageIds,promotionItems:combo.packageIds.map(id=>{const p=packs.find(x=>String(x.id)===String(id));return {id:p.id,appId:p.appId,appName:appMap.get(String(p.appId))?.name||p.appName||'',name:p.name,groupName:p.groupName||p.packageCategory||'',price:p.price};})};
       }
       const pkg=packs.find(x=>String(x.id)===String(i.id));
       if(!pkg||!this.available(pkg))fail('สินค้าหมดหรือไม่พบสินค้า: '+String(i.id));
@@ -416,7 +420,7 @@ class Shop {
      ? catalog.packages.filter(pkg=>pkg && this.available(pkg)).length : 0;
    // Backwards-compatible fields for older clients still using /store-stats.
    const allOrders=await this.db.prepare(`SELECT COUNT(*) AS n FROM orders
-     WHERE COALESCE(UPPER(json_extract(payload,'$.status')),'') <> 'CANCELLED'`).first();
+     WHERE 1=1`).first();
    const soldUnits=await this.db.prepare(`SELECT COALESCE(SUM(CASE WHEN CAST(COALESCE(json_extract(item.value,'$.qty'),json_extract(item.value,'$.quantity'),1) AS INTEGER) BETWEEN 1 AND 100 THEN CAST(COALESCE(json_extract(item.value,'$.qty'),json_extract(item.value,'$.quantity'),1) AS INTEGER) ELSE 1 END),0) AS n FROM orders o JOIN json_each(o.payload,'$.items') item WHERE json_extract(o.payload,'$.status') IN ('READY_FOR_DELIVERY','COMPLETED')`).first();
    return respond({
      soldOrders:Number(soldOrders?.n||0),visitors:Number(visits?.n||0),availablePackages,
@@ -456,6 +460,7 @@ class Shop {
      images=[...form.getAll('images[]'),...form.getAll('image')].filter(x=>x instanceof File&&x.size>0);
    }else b=await this.body(r);
    const author=String(b.author||'').trim(),bodyText=String(b.text||'').trim(),rating=Number(b.rating);
+   if(author.normalize('NFKC').replace(/[\s\u200B-\u200D\uFEFF]/g,'').toLowerCase()==='admin')await this.admin(r);
    if(author.length<2||author.length>60||bodyText.length<4||bodyText.length>700||!Number.isInteger(rating)||rating<1||rating>5)err('ชื่อ รีวิว หรือคะแนนไม่ถูกต้อง');
    if(images.length>4)err('แนบรูปรีวิวได้สูงสุด 4 รูป',413);
    for(const image of images)checkMedia(image,350000); // Each browser-compressed image <=350KB.
@@ -485,6 +490,7 @@ class Shop {
    await this.admin(r);const id=decodeURIComponent(p.slice('/admin/reviews/'.length));
    if(!/^db-[a-f0-9-]{36}$/.test(id))err('Review ID invalid');
    if(m==='PATCH'){
+     const b=await this.body(r);if(b.action==='author'){const author=String(b.author||'').trim();if(author.length<2||author.length>60)err('ชื่อไม่ถูกต้อง');const result=await this.db.prepare('UPDATE shop_reviews SET author=? WHERE id=?').bind(author,id).run();if(!result.meta?.changes)err('ไม่พบรีวิว',404);return respond({success:true});}
      const result=await this.db.prepare('UPDATE shop_reviews SET hidden=CASE WHEN hidden=0 THEN 1 ELSE 0 END WHERE id=?').bind(id).run();
      if(!result.meta?.changes)err('ไม่พบรีวิว',404);return respond({success:true});
    }
@@ -818,7 +824,28 @@ class Shop {
     return respond({success:true,updated:approved.length,renamed:renames.size,added:[...byId.values()].filter(x=>x.kind==='new').length,revision:next.revision});
   }
  if(p==='/catalog'&&m==='GET'){const c=await this.catalog();const result=respond({payload:c?this.ws429PublicCatalog(c):null,updated_at:c?.updatedAt||null});result.headers.set('Cache-Control','public,max-age=30,stale-while-revalidate=120');return result}
- if(p==='/catalog'&&m==='PUT'){await this.admin(r);const b=await this.body(r),current=await this.catalog();if((b.expectedRevision??null)!==(current?.revision??null))err('ข้อมูลร้านถูกเปลี่ยนแล้ว กรุณาโหลดใหม่',409);const c={...this.publicCatalog(b.payload),revision:crypto.randomUUID(),updatedAt:new Date().toISOString()};c.formTemplates={...(c.formTemplates||{}),deliveryTemplates:{...(current?.formTemplates?.deliveryTemplates||{})}};if(JSON.stringify(c).length>1800000)err('ข้อมูลร้านใหญ่เกินไป กรุณาใช้ลิงก์รูปแทนภาพ Base64',413);await this.db.prepare('INSERT INTO catalog(id,payload) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload').bind(JSON.stringify(c)).run();let sheet={status:'not_configured'};try{sheet=await this.sheetSync(c)}catch(e){sheet={status:'failed',error:String(e.message)};await this.db.prepare('INSERT INTO sheet_jobs(id,payload,error) VALUES(?,?,?)').bind(c.revision,JSON.stringify(c),sheet.error).run()}return respond({payload:c,updated_at:c.updatedAt,sheet})}
+ if(p==='/catalog'&&m==='PUT'){
+   await this.admin(r);const b=await this.body(r);
+   if(!b.payload||!Array.isArray(b.payload.apps)||!Array.isArray(b.payload.packages)||!Array.isArray(b.payload.categories))err('ข้อมูลแค็ตตาล็อกไม่ครบ',400);
+   const row=await this.db.prepare('SELECT payload FROM catalog WHERE id=1').first();
+   const current=row?JSON.parse(row.payload):null;
+   if((b.expectedRevision??null)!==(current?.revision??null))err('ข้อมูลร้านถูกเปลี่ยนแล้ว กรุณาโหลดใหม่',409);
+   const c={...this.publicCatalog(b.payload),revision:crypto.randomUUID(),updatedAt:new Date().toISOString()};
+   c.formTemplates={...(c.formTemplates||{}),deliveryTemplates:{...(current?.formTemplates?.deliveryTemplates||{})}};
+   const raw=JSON.stringify(c);
+   if(encode(raw).length>1800000)err('ข้อมูลร้านใหญ่เกินไป กรุณาใช้ลิงก์รูปแทนภาพ Base64',413);
+   let saved;
+   try{saved=row?await this.db.prepare('UPDATE catalog SET payload=? WHERE id=1 AND payload=?').bind(raw,row.payload).run():await this.db.prepare('INSERT OR IGNORE INTO catalog(id,payload) VALUES(1,?)').bind(raw).run();}catch(e){console.error('Catalog D1 write failed:',e);err('เขียนแค็ตตาล็อกลง D1 ไม่สำเร็จ ตรวจ Worker logs',500);}
+   if(saved.meta?.changes!==1)err('ข้อมูลร้านถูกเปลี่ยนแล้ว กรุณาโหลดใหม่',409);
+   let sheet={status:'not_configured'};
+   try{sheet=await this.sheetSync(c);}catch(e){
+     console.error('Catalog Sheets sync failed:',String(e.message||e));
+     sheet={status:'failed',error:'Google Sheets sync failed',queued:false};
+     try{await this.db.prepare('INSERT INTO sheet_jobs(id,payload,error) VALUES(?,?,?)').bind(c.revision,raw,'Google Sheets sync failed').run();sheet.queued=true;}catch(queueError){console.error('Catalog already saved; Sheets retry queue failed:',queueError);}
+   }
+   return respond({payload:c,updated_at:c.updatedAt,sheet});
+ }
+
  if(p==='/sync/sheets/retry'&&m==='POST'){await this.admin(r);const rows=await this.db.prepare('SELECT * FROM sheet_jobs ORDER BY rowid LIMIT 5').all(),results=[];for(const row of rows.results){try{await this.sheetSync(JSON.parse(row.payload));await this.db.prepare('DELETE FROM sheet_jobs WHERE id=?').bind(row.id).run();results.push({id:row.id,ok:true})}catch(e){results.push({id:row.id,ok:false,error:String(e.message)})}}return respond({results})}
  if(p==='/orders'&&m==='POST'){const b=await this.body(r),o=b.order;if(!o||!Array.isArray(o.items)||!o.items.length||o.items.length>100)err('รายการสินค้าไม่ถูกต้อง');if(!/^[a-f0-9]{64}$/.test(b.token||''))err('Missing order access token');if(!/^[A-Za-z0-9_-]{1,36}$/.test(o.id||''))err('Order ID invalid');const existing=await this.db.prepare('SELECT payload FROM orders WHERE id=?').bind(o.id).first();if(existing){const x=JSON.parse(existing.payload);if(x.token!==b.token)err('Order ID exists',409);return respond({order:this.customerOrder(x)})}const c=await this.catalog();if(!c)err('ยังไม่มีข้อมูลสินค้าในระบบกลาง',503);const priced=this.calculateCart(c,o.items);if(!Number.isFinite(Number(o.total))||Math.round(Number(o.total)*100)!==Math.round(priced.total*100))err('ราคาสินค้าเปลี่ยน กรุณารีเฟรชตะกร้า',409);const customer=await this.user(r,true);if(o.slipImg&&!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(o.slipImg))err('รูปสลิปไม่ถูกต้อง');if(o.slipImg&&o.slipImg.length>350000)err('สลิปใหญ่เกินไป กรุณาเลือกรูปที่ย่อแล้วไม่เกิน 250 KB',413);const order={id:o.id,date:new Date().toLocaleString('th-TH',{timeZone:'Asia/Bangkok'}),createdAt:new Date().toISOString(),items:priced.items,total:priced.total,paymentMethod:String(o.paymentMethod||''),source:(String(o.paymentMethod||'').toLowerCase().includes('line')?'LINE_OA':'WEBSITE'),customerRequirements:o.customerRequirements||{},slipImg:o.slipImg||'',slipSubmittedAt:o.slipImg?new Date().toISOString():null,status:o.slipImg?'VERIFYING_SLIP':'AWAITING_PAYMENT',deliveryData:'',deliveryImages:[],revision:crypto.randomUUID(),token:b.token,...(customer?{userId:customer.id}:{})};await this.db.prepare('INSERT INTO orders(id,user_id,payload,created_at) VALUES(?,?,?,?)').bind(order.id,customer?.id||null,JSON.stringify(order),order.createdAt).run();return respond({order:this.customerOrder(order)},201)}
  if(p==='/customer/orders'&&m==='GET'){const user=await this.user(r);const rows=await this.db.prepare('SELECT payload FROM orders WHERE user_id=? ORDER BY created_at DESC LIMIT 100').bind(user.id).all();return respond({orders:rows.results.map(x=>this.customerOrder(JSON.parse(x.payload)))})}

@@ -651,12 +651,12 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
                     <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl border border-purple-100 dark:border-slate-700 shadow-sm">
                         <span class="text-xs text-slate-400 font-medium">กำไร (ออเดอร์ขายแล้ว)</span>
                         <h3 id="statTotalProfit" class="text-2xl font-black text-emerald-600 mt-1">—</h3>
-                        <p id="statProfitNote" class="text-[10px] text-slate-400 mt-1">รอโหลดต้นทุนจาก D1</p>
+                        <details class="mt-2 text-xs"><summary>รายการขาดต้นทุน</summary><ul id="ws441MissingCosts" class="max-h-48 overflow-auto break-words"></ul></details><p id="statProfitNote" class="text-[10px] text-slate-400 mt-1">รอโหลดต้นทุนจาก D1</p>
                         <button type="button" onclick="wsImportCosts()" class="mt-2 text-[10px] underline text-indigo-600">นำเข้าต้นทุนจากชีต</button><button type="button" onclick="wsPublishProfitNow()" class="block mt-1 text-[10px] underline text-emerald-600">ทดสอบสรุปกำไรวันนี้ลงชีต</button>
                     </div>
                     <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl border border-purple-100 dark:border-slate-700 shadow-sm">
                         <span class="text-xs text-slate-400 font-medium">ออเดอร์ทั้งหมด</span>
-                        <h3 id="statTotalOrders" class="text-2xl font-black text-purple-600 mt-1">0</h3>
+                        <h3 id="statTotalOrders" class="text-2xl font-black text-purple-600 mt-1">0</h3><p class="text-xs">ขายแล้ว: <span id="ws441SoldAdmin">—</span></p>
                     </div>
                     <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl border border-purple-100 dark:border-slate-700 shadow-sm">
                         <span class="text-xs text-slate-400 font-medium">รอตรวจสอบสลิป</span>
@@ -805,14 +805,18 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
               <div class="bg-white dark:bg-slate-800 rounded-2xl border p-5 space-y-3">
                 <h3 class="font-bold">สร้างโปรโมชั่นจับคู่ / ชุดแพ็กเกจ</h3>
                 <label class="block text-xs">ชื่อโปรโมชั่น<input id="promoComboName" class="w-full p-2 mt-1 border rounded-lg dark:bg-slate-900" placeholder="เช่น WETV 30วัน หาร4 + iQIYI Gold 30วัน หาร4"></label>
-                <div class="grid sm:grid-cols-2 gap-3">
-                  <label class="block text-xs">แพ็กเกจที่ 1<select id="promoComboPkg1" class="w-full p-2 mt-1 border rounded-lg dark:bg-slate-900"></select></label>
-                  <label class="block text-xs">แพ็กเกจที่ 2<select id="promoComboPkg2" class="w-full p-2 mt-1 border rounded-lg dark:bg-slate-900"></select></label>
+                <label class="block text-xs">ประเภทโปรโมชั่น<select id="promoComboSize" onchange="ws441PromoOptions()" class="w-full p-2 border rounded-lg dark:bg-slate-900"><option value="1">ลดราคา 1 ชิ้น</option><option value="2" selected>เซ็ต 2 ชิ้น</option><option value="3">เซ็ต 3 ชิ้น</option></select></label>
+                
+                <div class="grid grid-cols-1 gap-3">
+                  <div id="promoComboWrap1" class="min-w-0 space-y-1 text-xs"><label for="promoComboSearch1" class="block font-bold">แพ็กเกจที่ 1 — ค้นหาชื่อแอป</label><div class="relative"><input id="promoComboSearch1" class="w-full p-2 pr-10 border rounded-lg dark:bg-slate-900" placeholder="พิมพ์ชื่อแอป เช่น Netflix" autocomplete="off" aria-controls="promoComboResults1" aria-expanded="false" onfocus="ws443PromoSearch(1)" oninput="ws444PromoInput(1)" onkeydown="ws443PromoKeys(event,1)"><button type="button" aria-label="เปิดรายการแพ็กเกจที่ 1" class="absolute right-2 top-1 p-1 text-purple-600" onclick="ws444PromoToggle(1)"><i class="fa-solid fa-chevron-down"></i></button><div id="promoComboResults1" class="hidden mt-1 max-h-64 overflow-y-auto bg-white dark:bg-slate-900 border border-purple-200 rounded-xl shadow-lg" aria-label="ตัวเลือกแพ็กเกจ"></div></div><select id="promoComboPkg1" hidden style="display:none" aria-hidden="true" tabindex="-1"></select><div id="promoComboOverview1" class="rounded-lg bg-slate-50 dark:bg-slate-900 p-2 break-words text-slate-500">ยังไม่ได้เลือกแพ็กเกจ</div></div>
+                  <div id="promoComboWrap2" class="min-w-0 space-y-1 text-xs"><label for="promoComboSearch2" class="block font-bold">แพ็กเกจที่ 2 — ค้นหาชื่อแอป</label><div class="relative"><input id="promoComboSearch2" class="w-full p-2 pr-10 border rounded-lg dark:bg-slate-900" placeholder="พิมพ์ชื่อแอป เช่น Netflix" autocomplete="off" aria-controls="promoComboResults2" aria-expanded="false" onfocus="ws443PromoSearch(2)" oninput="ws444PromoInput(2)" onkeydown="ws443PromoKeys(event,2)"><button type="button" aria-label="เปิดรายการแพ็กเกจที่ 2" class="absolute right-2 top-1 p-1 text-purple-600" onclick="ws444PromoToggle(2)"><i class="fa-solid fa-chevron-down"></i></button><div id="promoComboResults2" class="hidden mt-1 max-h-64 overflow-y-auto bg-white dark:bg-slate-900 border border-purple-200 rounded-xl shadow-lg" aria-label="ตัวเลือกแพ็กเกจ"></div></div><select id="promoComboPkg2" hidden style="display:none" aria-hidden="true" tabindex="-1"></select><div id="promoComboOverview2" class="rounded-lg bg-slate-50 dark:bg-slate-900 p-2 break-words text-slate-500">ยังไม่ได้เลือกแพ็กเกจ</div></div><div id="promoComboWrap3" class="hidden min-w-0 space-y-1 text-xs"><label for="promoComboSearch3" class="block font-bold">แพ็กเกจที่ 3 — ค้นหาชื่อแอป</label><div class="relative"><input id="promoComboSearch3" class="w-full p-2 pr-10 border rounded-lg dark:bg-slate-900" placeholder="พิมพ์ชื่อแอป เช่น Netflix" autocomplete="off" aria-controls="promoComboResults3" aria-expanded="false" onfocus="ws443PromoSearch(3)" oninput="ws444PromoInput(3)" onkeydown="ws443PromoKeys(event,3)"><button type="button" aria-label="เปิดรายการแพ็กเกจที่ 3" class="absolute right-2 top-1 p-1 text-purple-600" onclick="ws444PromoToggle(3)"><i class="fa-solid fa-chevron-down"></i></button><div id="promoComboResults3" class="hidden mt-1 max-h-64 overflow-y-auto bg-white dark:bg-slate-900 border border-purple-200 rounded-xl shadow-lg" aria-label="ตัวเลือกแพ็กเกจ"></div></div><select id="promoComboPkg3" hidden style="display:none" aria-hidden="true" tabindex="-1"></select><div id="promoComboOverview3" class="rounded-lg bg-slate-50 dark:bg-slate-900 p-2 break-words text-slate-500">ยังไม่ได้เลือกแพ็กเกจ</div></div>
                 </div>
-                <label class="block text-xs">ราคาโปรโมชั่น (บาท)<input id="promoComboPrice" type="number" min="0" step="0.01" class="w-full p-2 mt-1 border rounded-lg dark:bg-slate-900" placeholder="55"></label>
-                <button onclick="saveComboPromotion()" class="bg-purple-600 text-white rounded-xl px-4 py-2 text-sm font-bold">+ เพิ่มโปรโมชั่นจับคู่</button>
+                <div class="grid sm:grid-cols-2 gap-3"><label class="block text-xs">เริ่ม (เวลาไทย)<input id="promoStart" type="datetime-local" class="w-full p-2 border rounded-lg dark:bg-slate-900"></label><label class="block text-xs">สิ้นสุด (เวลาไทย)<input id="promoEnd" type="datetime-local" class="w-full p-2 border rounded-lg dark:bg-slate-900"></label></div>
+                <div class="flex justify-between rounded-xl bg-slate-50 dark:bg-slate-900 p-3 text-sm font-bold"><span>ราคารวมก่อนลด</span><span id="ws444PromoTotal" class="text-purple-600">฿0</span></div>
+<label class="block text-xs">ราคาโปรโมชั่น (บาท)<input id="promoComboPrice" type="number" min="0" step="0.01" class="w-full p-2 mt-1 border rounded-lg dark:bg-slate-900" placeholder="55"></label>
+                <button onclick="saveComboPromotion()" class="w-full bg-purple-600 text-white rounded-xl px-4 py-2 text-sm font-bold">+ เพิ่มโปรโมชั่น</button>
                 <div id="adminPromoComboList" class="space-y-2"></div>
-                <p class="text-xs text-amber-600">ยังต้องติดตั้งการตรวจสอบราคาและโปรโมชั่นใน Cloudflare Worker ก่อนเปิดใช้รับชำระเงินจริง</p>
+                <p class="text-xs text-amber-600">เวลาเริ่มและสิ้นสุดเป็นเวลาไทย · Worker ตรวจสอบราคาและช่วงเวลาอีกครั้งก่อนสั่งซื้อ</p>
               </div>
             </div>
 
@@ -1871,8 +1875,9 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
             let response;
             try { response = await fetch(CENTRAL_API_URL + path, {method, headers, body:body===undefined?undefined:JSON.stringify(body), cache:'no-store'}); }
             catch (err) { throw new Error('ไม่สามารถเชื่อมต่อ Cloudflare Worker (' + CENTRAL_API_URL + ') กรุณาตรวจ URL, การ deploy, เครือข่าย และ CORS: ' + (err?.message || err)); }
-            const result = await response.json();
-            if (!response.ok || result.error) throw new Error(result.error || 'HTTP '+response.status);
+            let result;
+            try { result=await response.json(); } catch (_) { throw new Error('Worker ตอบกลับไม่ใช่ JSON (HTTP '+response.status+')'); }
+            if (!response.ok || result.error) throw new Error('HTTP '+response.status+': '+(result.error || 'Worker request failed'));
             return result;
         }
         const supabaseClient = {auth:{
@@ -2042,25 +2047,28 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
             }
         }
 
+        let ws445SaveBusy=false, ws445SaveError='', ws445SheetWarning='';
         async function pushSharedStoreState() {
             
 if (!sessionStorage.getItem('wanderer_admin_session')) {
-    showToast('กรุณาเข้าสู่ระบบแอดมินก่อนบันทึก');
+    ws445SaveError='กรุณาเข้าสู่ระบบแอดมินก่อนบันทึก';showToast(ws445SaveError);
     return false;
 }
 
+            if(ws445SaveBusy){ws445SaveError='กำลังบันทึกข้อมูล กรุณาลองใหม่';return false;}
+            ws445SaveBusy=true;ws445SaveError='';ws445SheetWarning='';
             try {
                 const payload = getSharedStorePayload();
                 const result = await centralRequest('/catalog','PUT',{payload,expectedRevision:sharedRevision});
                 sharedRevision = result.payload.revision;
-                if(result.sheet?.status==='failed')showToast('บันทึก D1 แล้ว แต่สำรอง Google Sheets ล้มเหลว: '+result.sheet.error);
+                if(result.sheet?.status==='failed') {ws445SheetWarning='บันทึก D1 แล้ว แต่สำรอง Google Sheets ไม่สำเร็จ'+(result.sheet.queued===false?' (ไม่สามารถเข้าคิวสำรองได้)':'');showToast(ws445SheetWarning);}
                 sharedStateLastUpdatedAt = payload.updatedAt;
                 return true;
             } catch (e) {
-                console.error('D1 save failed:', e);
+                ws445SaveError=String(e.message||e);console.error('D1 save failed:', e);
                 try { showToast('บันทึกฐานข้อมูลกลางไม่สำเร็จ: ' + (e.message || 'ตรวจสอบตาราง/RLS')); } catch (_) {}
                 return false;
-            }
+            } finally {ws445SaveBusy=false;}
         }
 
         let sharedStatePollTimer = null;
@@ -2068,7 +2076,7 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
             if (sharedStatePollTimer) clearInterval(sharedStatePollTimer);
             sharedStatePollTimer = setInterval(async () => {
                 // Refresh only when the local editor is not actively focused on an input.
-                if (!supabaseClient || document.querySelector('#adminPanel:not(.hidden) input:focus, #adminPanel:not(.hidden) textarea:focus, #adminPanel:not(.hidden) select:focus')) return;
+                if (!supabaseClient || ws445SaveBusy || appState.isAdminLoggedIn) return;
                 const before = sharedStateLastUpdatedAt;
                 const ok = await loadSharedStoreState();
                 if (ok && sharedStateLastUpdatedAt !== before) {
@@ -2370,7 +2378,7 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
             }, 1200);
         }
         let storageWarningShown = false;
-        function saveLocalCatalogCache(){const cache={...appState,orders:[],pendingCustomerRequirements:{},formTemplates:{...appState.formTemplates,deliveryTemplates:{}},isAdminLoggedIn:false,adminUser:''};localStorage.setItem('wanderer_shop_state',JSON.stringify(cache,(key,value)=>typeof value==='string'&&/^data:image\//i.test(value)?'':value));}
+        function saveLocalCatalogCache(){try{const cache={...appState,orders:[],pendingCustomerRequirements:{},formTemplates:{...appState.formTemplates,deliveryTemplates:{}},isAdminLoggedIn:false,adminUser:''};localStorage.setItem('wanderer_shop_state',JSON.stringify(cache,(key,value)=>typeof value==='string'&&/^data:image\//i.test(value)?'':value));}catch(e){console.warn('Catalog cache save failed',e);}}
         function saveState() {
             // Local browser cache only. Cloudflare D1 is the authoritative data store.
             // Never persist embedded image bytes in localStorage.
@@ -2510,7 +2518,7 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
         function ws434GuideKeys(e){if(e.key==='Escape'){e.preventDefault();ws434CloseGuide();}}
 
         async function loadShopStats(){
-          const fields=[['shopStatPurchase','soldOrders'],['shopStatVisitors','visitors'],['shopStatSold','availablePackages']];
+          const fields=[['statTotalOrders','orderCount'],['ws441SoldAdmin','soldOrders'],['shopStatPurchase','soldOrders'],['shopStatVisitors','visitors'],['shopStatSold','availablePackages']];
           try {
             const data=await centralRequest('/store-stats');
             if(fields.some(([,key])=>!Number.isFinite(Number(data[key])) || data[key]===undefined || data[key]===null)) {
@@ -4102,7 +4110,7 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
         function closePkgDetailModal() { document.getElementById('pkgDetailModal').classList.add('hidden'); }
 
         // Customer Reviews & Feedback Submission
-        function openAddReviewModal() { document.getElementById('addReviewModal').classList.remove('hidden'); }
+        function openAddReviewModal() { const el=document.getElementById('reviewAuthorInput');const admin=appState.isAdminLoggedIn&&!!sessionStorage.getItem('wanderer_admin_session');el.readOnly=admin;if(admin){el.value='Admin';document.getElementById('reviewNameMaskSelect').value='FULL';}else if(el.value==='Admin')el.value='';document.getElementById('reviewNameMaskSelect').disabled=admin;document.getElementById('addReviewModal').classList.remove('hidden'); }
         function closeAddReviewModal() { document.getElementById('addReviewModal').classList.add('hidden'); }
         async function submitCustomerReview(e) {
             e.preventDefault();
@@ -4115,7 +4123,8 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
             const text = document.getElementById('reviewTextInput').value;
 
             let finalName = author;
-            if (mask === 'MASKED' && author.length > 2) {
+            if(appState.isAdminLoggedIn&&sessionStorage.getItem('wanderer_admin_session'))finalName='Admin';
+            if (finalName!=='Admin' && mask === 'MASKED' && author.length > 2) {
                 finalName = author.substring(0, 2) + '***';
             }
 
@@ -4135,7 +4144,7 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
                   for(let i=0;i<photos.length;i++){
                     const blob=await reviewCompressImage(photos[i]);data.append('images[]',blob,`review-${i+1}.jpg`);
                   }
-                  const resp=await fetch(CENTRAL_API_URL+'/reviews',{method:'POST',body:data});const result=await resp.json();
+                  const session=sessionStorage.getItem('wanderer_admin_session');const resp=await fetch(CENTRAL_API_URL+'/reviews',{method:'POST',headers:session?{Authorization:'Bearer '+session}:{},body:data});const result=await resp.json();
                   if(!resp.ok||result.error)throw Error(result.error||'ส่งรีวิวไม่สำเร็จ');
                 }else await centralRequest('/reviews','POST',{author:finalName,rating,text});
                 [1,2,3,4].forEach(i=>{const el=document.getElementById('reviewImageInput'+i);if(el)el.value='';});
@@ -4356,8 +4365,9 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
             try{
                 const res=await centralRequest('/admin/profit-summary');
                 const el=document.getElementById('statTotalProfit'), note=document.getElementById('statProfitNote');
-                if(el)el.textContent=res.missingCostItems ? '—' : '฿'+Number(res.profit||0).toLocaleString('th-TH',{maximumFractionDigits:2});
-                if(note)note.textContent=res.missingCostItems ? `ขาดต้นทุน ${res.missingCostItems} รายการ · อย่าใช้เป็นกำไรสุทธิ` : `รายได้ ฿${Number(res.revenue||0).toLocaleString('th-TH')} · ต้นทุน ฿${Number(res.cost||0).toLocaleString('th-TH')}`;
+                if(el)el.textContent='฿'+Number(res.profit||0).toLocaleString('th-TH',{maximumFractionDigits:2});
+                const list=document.getElementById('ws441MissingCosts');if(list){list.replaceChildren();for(const item of res.missingItems||[]){const li=document.createElement('li');li.textContent=item.name+' · '+item.qty+' ชิ้น';list.append(li);}}
+                if(note)note.textContent=res.missingCostItems ? `กำไรเฉพาะรายการมีต้นทุน · ขาดต้นทุน ${res.missingCostItems} รายการ (ไม่ใช่กำไรสุทธิทั้งหมด)` : `รายได้ ฿${Number(res.revenue||0).toLocaleString('th-TH')} · ต้นทุน ฿${Number(res.cost||0).toLocaleString('th-TH')}`;
             }catch(e){const note=document.getElementById('statProfitNote');if(note)note.textContent='โหลดกำไรไม่สำเร็จ: '+String(e.message||e).slice(0,100);}
             finally{wsProfitRequestPending=false;}
         }
@@ -4373,7 +4383,7 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
 
             document.getElementById('statTotalSales').innerText = `฿${totalSales.toLocaleString('th-TH', { maximumFractionDigits: 2 })}`;
             loadAdminProfitSummary().catch(e=>console.warn('Profit summary:',e));
-            document.getElementById('statTotalOrders').innerText = appState.orders.length;
+            loadShopStats();
             document.getElementById('statPendingOrders').innerText = appState.orders.filter(o => o.status === 'VERIFYING_SLIP').length;
 
             let filtered = [...appState.orders];
@@ -4612,7 +4622,15 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
             document.getElementById('adminDeliveryDataTextArea').value = ord.deliveryData || '';
             document.getElementById('adminPointsClaimLink').value = ord.pointsClaimLink || '';
             const purchasedItemsBox = document.getElementById('adminEditPurchasedItems');
-            if (purchasedItemsBox) purchasedItemsBox.innerHTML = (ord.items || []).map(item => `<div class="rounded-xl bg-white dark:bg-slate-800 border border-blue-100 dark:border-slate-700 p-2"><div class="font-bold">${escapeHtml(item.appName || item.productName || (appState.apps.find(a => String(a.id) === String(item.appId)) || {}).name || item.name || 'สินค้า')}</div><div class="text-[10px] text-slate-500 mt-0.5">แพ็กเกจ: ${escapeHtml(item.name || item.packageName || '-')} · จำนวน ${Number(item.qty || item.quantity || 1)} · ${Number(item.price || 0).toLocaleString('th-TH')} บาท/ชิ้น</div></div>`).join('') || '<div class="text-slate-400">ไม่พบรายการสินค้าในออเดอร์นี้</div>';
+            if (purchasedItemsBox) purchasedItemsBox.innerHTML = (ord.items || []).map(item => {
+                // Use the saved order snapshot, not a price-based catalog match.
+                const appName = item.appName || item.productName || (appState.apps.find(a => String(a.id) === String(item.appId)) || {}).name || item.name || 'สินค้า';
+                const group = [item.packageCategory, item.groupName, item.packageGroup, item.group].map(v => String(v ?? '').trim()).find(Boolean) || 'ไม่ระบุในออเดอร์เดิม';
+                const packageName = item.name || item.packageName || '-';
+                const price = item.price != null && item.price !== '' && Number.isFinite(Number(item.price)) ? Number(item.price).toLocaleString('th-TH') : 'ไม่ระบุ';
+                const qty = Number(item.qty || item.quantity || 1);
+                return `<div class="rounded-xl bg-white dark:bg-slate-800 border border-blue-100 dark:border-slate-700 p-2 break-words"><div class="font-bold">${escapeHtml(appName)}</div><div class="text-xs text-slate-600 dark:text-slate-300 mt-1 space-y-1"><div><strong>กลุ่มแพ็กเกจ (Package Group):</strong> ${escapeHtml(group)}</div><div><strong>ชื่อแพ็กเกจ:</strong> ${escapeHtml(packageName)}</div><div><strong>ราคา (บาท):</strong> ${escapeHtml(price)} บาท/ชิ้น</div><div>จำนวน ${escapeHtml(String(qty))} ชิ้น</div>${Array.isArray(item.promotionItems)?item.promotionItems.map(p=>`<div class="border-t pt-1"><strong>${escapeHtml(p.appName||'สินค้า')}</strong> / ${escapeHtml(p.groupName||'ไม่ระบุกลุ่ม')} / ${escapeHtml(p.name||'')} · ID ${escapeHtml(String(p.id))}</div>`).join(''): ''}</div></div>`;
+            }).join('') || '<div class="text-slate-400">ไม่พบรายการสินค้าในออเดอร์นี้</div>';
             pendingDeliveryImages = Array.isArray(ord.deliveryImages) ? ord.deliveryImages.map(img => typeof img === 'string' ? ({ name: 'รูปแนบ', src: img }) : img).filter(img => img && img.src) : [];
             renderAdminDeliveryImagesPreview();
             document.getElementById('adminOrderStatusSelect').value = ord.status;
@@ -5170,11 +5188,21 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
             document.getElementById('modalPackage').classList.remove('hidden');
         }
         function closeModalPackage() { document.getElementById('modalPackage').classList.add('hidden'); }
+        let ws445PackageBusy=false;
         async function savePackageModal() {
+            if(ws445PackageBusy||ws445SaveBusy)return;
+            ws445PackageBusy=true;
+            const button=document.querySelector('#modalPackage button[onclick="savePackageModal()"]');
+            if(button)button.disabled=true;
+            try {await ws445SavePackageImpl();} finally {ws445PackageBusy=false;if(button)button.disabled=false;}
+        }
+        async function ws445SavePackageImpl() {
             const appId = document.getElementById('packageAppSelect').value;
             const groupName = document.getElementById('pkgGroupInput').value.trim();
             const name = document.getElementById('pkgNameInput').value.trim();
-            const price = parseFloat(document.getElementById('pkgPriceInput').value) || 0;
+            const rawPrice=document.getElementById('pkgPriceInput').value.trim();
+            const price=Number(rawPrice);
+            if(!rawPrice||!Number.isFinite(price)||price<0)return alert('กรุณากรอกราคาที่ถูกต้อง');
             const desc = document.getElementById('pkgDescInput').value.trim();
             const rawImageUrl = document.getElementById('pkgImageUrlInput').value.trim();
             const pkgImageUrl = normalizePackageImageUrlV425(rawImageUrl);
@@ -5202,6 +5230,7 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
 
             if (currentEditingPkgId) {
                 const pkg = appState.packages.find(p => p.id === currentEditingPkgId);
+                if(!pkg)return alert('ไม่พบแพ็กเกจเดิม กรุณาโหลดข้อมูลล่าสุด');
                 if (pkg) {
                     pkg.appId = appId;
                     pkg.groupName = groupName || 'ทั่วไป';
@@ -5255,7 +5284,7 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
 
             if (!saved) {
                 appState.packages = previousPackages;
-                showToast('บันทึก D1 ไม่สำเร็จ กรุณาตรวจสอบข้อผิดพลาด');
+                alert('บันทึก D1 ไม่สำเร็จ: '+(ws445SaveError||'ไม่ทราบสาเหตุ')+'\nข้อมูลในฟอร์มยังอยู่ กรุณาตรวจสอบก่อนลองอีกครั้ง');
                 return;
             }
 
@@ -5271,7 +5300,7 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
                 renderAppDetailPage(currentSelectedAppId);
             }
 
-            showToast('บันทึกแพ็กเกจลง D1 แล้ว กรุณาตรวจสถานะ Google Sheets');
+            showToast(ws445SheetWarning||'บันทึกแพ็กเกจลง D1 แล้ว');
 
         }
         async function deletePackage(id) {
@@ -6088,12 +6117,13 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
                         <button onclick="toggleReviewVisibility('${r.id}')" class="flex-1 py-1.5 ${r.hidden ? 'bg-green-50 text-green-700 border-green-200' : 'bg-amber-50 text-amber-700 border-amber-200'} border rounded-lg text-[10px] font-bold">
                             <i class="fa-solid ${r.hidden ? 'fa-eye' : 'fa-eye-slash'} mr-1"></i> ${r.hidden ? 'แสดงรีวิว' : 'ซ่อนรีวิว'}
                         </button>
-                        <button onclick="deleteReview('${r.id}')" class="px-4 py-1.5 bg-red-50 text-red-600 border border-red-200 rounded-lg text-[10px] font-bold"><i class="fa-solid fa-trash mr-1"></i> ลบ</button>
+                        <button type="button" onclick="ws441ReviewAuthor('${r.id}')" class="text-xs text-purple-600">แก้ชื่อ</button><button onclick="deleteReview('${r.id}')" class="px-4 py-1.5 bg-red-50 text-red-600 border border-red-200 rounded-lg text-[10px] font-bold"><i class="fa-solid fa-trash mr-1"></i> ลบ</button>
                     </div>
                 </div>
             `).join('') : '<p class="text-slate-400 italic">ไม่มีรีวิวในขณะนี้</p>';
         }
 
+        async function ws441ReviewAuthor(id){const author=prompt('ชื่อผู้รีวิว (Admin สำหรับร้าน)');if(!author||!author.trim())return;try{await centralRequest('/admin/reviews/'+encodeURIComponent(id),'PATCH',{action:'author',author:author.trim()});await refreshAdminReviews();await refreshPublicReviews();}catch(e){showToast(e.message);}}
         async function toggleReviewVisibility(id) {
             if (String(id).startsWith('db-')) {
                 try { await centralRequest('/admin/reviews/'+encodeURIComponent(id),'PATCH',{action:'toggle'}); await refreshAdminReviews(); await refreshPublicReviews(); showToast('อัปเดตการแสดงรีวิวแล้ว'); }
@@ -6316,31 +6346,36 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
         }
         function renderPromotionAdmin(){
           const p=promoConfig();[3,6,9].forEach(n=>document.getElementById('promoAndroid'+n).value=p.androidPrices[n]);
-          const opts='<option value="">เลือกแพ็กเกจ</option>'+appState.packages.map(pkg=>{
-            const app=appState.apps.find(a=>String(a.id)===String(pkg.appId));
-            return `<option value="${escapeHtml(String(pkg.id))}">${escapeHtml((app?.name||'แอพ')+' — '+pkg.name+' ('+pkg.price+'฿)')}</option>`;
-          }).join('');
-          ['promoComboPkg1','promoComboPkg2'].forEach(id=>document.getElementById(id).innerHTML=opts);
-          document.getElementById('adminPromoComboList').innerHTML=p.combos.length?p.combos.map(c=>`<div class="flex items-center justify-between gap-2 border rounded-xl p-3 text-sm"><span>${escapeHtml(c.name)} — <b>${Number(c.price)}฿</b></span><button class="text-red-600" onclick="removeComboPromotion('${c.id}')">ลบ</button></div>`).join(''):'<p class="text-sm text-slate-500">ยังไม่มีโปรโมชั่นจับคู่</p>';
+          ws441PromoOptions();
+          document.getElementById('adminPromoComboList').innerHTML=p.combos.length?p.combos.map(c=>`<div class="flex items-center justify-between gap-2 border rounded-xl p-3 text-sm"><span>${escapeHtml(c.name)} — <b>${Number(c.price)}฿</b><br><small>${c.packageIds.length} ชิ้น · ${c.startAt?escapeHtml(new Date(c.startAt).toLocaleString('th-TH',{timeZone:'Asia/Bangkok'})):"ไม่กำหนด"} – ${c.endAt?escapeHtml(new Date(c.endAt).toLocaleString('th-TH',{timeZone:'Asia/Bangkok'})):"ไม่กำหนด"}</small></span><button class="text-red-600" onclick="removeComboPromotion('${c.id}')">ลบ</button></div>`).join(''):'<p class="text-sm text-slate-500">ยังไม่มีโปรโมชั่นจับคู่</p>';
         }
-        function saveAndroidPromoSettings(){
+        async function saveAndroidPromoSettings(){
           const values={};for(const n of [3,6,9]){const el=document.getElementById('promoAndroid'+n),v=Number(el.value);if(!el.value.trim()||!Number.isFinite(v)||v<0)return showToast('กรุณาระบุราคาที่ถูกต้อง');values[n]=v;}
-          promoConfig().androidPrices=values;saveState();renderComboPromotions();showToast('บันทึกโปรโมชั่น Android แล้ว');
+          await ws445SavePromo(()=>{promoConfig().androidPrices=values;});
         }
-        function saveComboPromotion(){
-          const name=document.getElementById('promoComboName').value.trim(),a=document.getElementById('promoComboPkg1').value,b=document.getElementById('promoComboPkg2').value,el=document.getElementById('promoComboPrice'),price=Number(el.value);
-          if(!name||!a||!b||a===b||!el.value.trim()||!Number.isFinite(price)||price<0)return showToast('กรอกชื่อ เลือก 2 แพ็กเกจที่ไม่ซ้ำกัน และระบุราคา');
-          promoConfig().combos.push({id:'combo-'+Date.now(),name,packageIds:[a,b],price,enabled:true});saveState();renderPromotionAdmin();renderComboPromotions();showToast('เพิ่มโปรโมชั่นจับคู่แล้ว');
-        }
-        function removeComboPromotion(id){if(!confirm('ลบโปรโมชั่นนี้หรือไม่?'))return;promoConfig().combos=promoConfig().combos.filter(c=>c.id!==id);saveState();renderPromotionAdmin();renderComboPromotions();}
+        function ws441Active(c){if(c.startAt==null&&c.endAt==null)return true;const a=Date.parse(c.startAt),b=Date.parse(c.endAt),now=Date.now();return Number.isFinite(a)&&Number.isFinite(b)&&a<b&&now>=a&&now<b;}
+        function ws444PromoTotal(){const n=Number(document.getElementById('promoComboSize').value),root=document.getElementById('ws444PromoTotal');let total=0;for(let i=1;i<=n;i++){const id=document.getElementById('promoComboPkg'+i).value,p=appState.packages.find(x=>String(x.id)===id);if(p&&Number.isFinite(Number(p.price)))total+=Number(p.price);}if(root)root.textContent='฿'+total.toLocaleString('th-TH',{maximumFractionDigits:2});}
+        function ws444PromoInput(i){document.getElementById('promoComboPkg'+i).value='';ws443PromoOverview(i);ws443PromoSearch(i);}
+        function ws444PromoToggle(i){const root=document.getElementById('promoComboResults'+i);if(root.classList.contains('hidden'))ws443PromoSearch(i);else ws443PromoClose(i);}
+        function ws443PromoLabel(p){const a=appState.apps.find(x=>String(x.id)===String(p.appId));return [a?.name||'แอป',p.groupName||p.packageCategory||'ไม่ระบุกลุ่ม',p.name||'ไม่ระบุชื่อ',p.price+' บาท',String(p.id)];}
+        function ws443PromoOverview(i){ws444PromoTotal();const id=document.getElementById('promoComboPkg'+i).value,root=document.getElementById('promoComboOverview'+i),p=appState.packages.find(x=>String(x.id)===id);root.replaceChildren();if(!p){root.textContent='ยังไม่ได้เลือกแพ็กเกจ';return;}const [app,group,name,price,key]=ws443PromoLabel(p);for(const [label,val] of [['ชื่อแอป',app],['กลุ่มแพ็กเกจ',group],['ชื่อแพ็กเกจ',name],['ราคา',price],['ID',key]]){const line=document.createElement('div');line.textContent=label+': '+val;root.append(line);}const clear=document.createElement('button');clear.type='button';clear.className='text-purple-600 underline mt-1';clear.textContent='ล้างการเลือก';clear.onclick=()=>{document.getElementById('promoComboPkg'+i).value='';document.getElementById('promoComboSearch'+i).value='';ws443PromoOverview(i);document.getElementById('promoComboSearch'+i).focus();};root.append(clear);}
+        function ws443PromoClose(i){document.getElementById('promoComboResults'+i).classList.add('hidden');document.getElementById('promoComboSearch'+i).setAttribute('aria-expanded','false');}
+        function ws443PromoSearch(i){for(let j=1;j<=3;j++)if(j!==i)ws443PromoClose(j);const input=document.getElementById('promoComboSearch'+i),root=document.getElementById('promoComboResults'+i),q=input.value.trim().toLowerCase();root.replaceChildren();root.classList.remove('hidden');input.setAttribute('aria-expanded','true');const matches=appState.packages.filter(p=>p&&ws443PromoLabel(p).join(' ').toLowerCase().includes(q));if(!matches.length){const empty=document.createElement('p');empty.className='p-3 text-slate-500';empty.textContent='ไม่พบแพ็กเกจ';root.append(empty);return;}for(const p of matches){const [app,group,name,price,key]=ws443PromoLabel(p),b=document.createElement('button');b.type='button';b.className='block w-full text-left px-3 py-2 border-b border-purple-100 dark:border-slate-700 hover:bg-purple-50 dark:hover:bg-slate-800 focus:bg-purple-100 dark:focus:bg-slate-800 break-words';const title=document.createElement('strong');title.className='flex justify-between gap-2 text-purple-600 dark:text-purple-300';const appText=document.createElement('span');appText.textContent=app;const priceText=document.createElement('span');priceText.className='shrink-0';priceText.textContent='฿'+Number(p.price).toLocaleString('th-TH');title.append(appText,priceText);const detail=document.createElement('span');detail.className='block';detail.textContent=group+' — '+name;const meta=document.createElement('small');meta.className='block text-slate-500';meta.textContent='ID: '+key;b.append(title,detail,meta);b.onclick=()=>{const select=document.getElementById('promoComboPkg'+i);select.value=String(p.id);input.value=app;ws443PromoOverview(i);ws443PromoClose(i);};b.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();ws443PromoClose(i);input.focus();ws443PromoClose(i);}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();(e.key==='ArrowDown'?b.nextElementSibling:b.previousElementSibling)?.focus();}};root.append(b);}}
+        function ws443PromoKeys(e,i){if(e.key==='Escape'){ws443PromoClose(i);}else if(e.key==='ArrowDown'){e.preventDefault();ws443PromoSearch(i);document.getElementById('promoComboResults'+i).querySelector('button')?.focus();}else if(e.key==='Enter'){e.preventDefault();const root=document.getElementById('promoComboResults'+i);if(!root.classList.contains('hidden'))root.querySelector('button')?.focus();}}
+        document.addEventListener('click',e=>{for(let i=1;i<=3;i++){const wrap=document.getElementById('promoComboWrap'+i);if(wrap&&!wrap.contains(e.target))ws443PromoClose(i);}});
+        function ws441PromoOptions(){const n=Number(document.getElementById('promoComboSize').value);for(let i=1;i<=3;i++){const el=document.getElementById('promoComboPkg'+i),old=el.value,wrap=document.getElementById('promoComboWrap'+i);wrap.classList.toggle('hidden',i>n);el.replaceChildren(new Option('เลือกแพ็กเกจ',''));for(const p of appState.packages)el.add(new Option(ws443PromoLabel(p).join(' — '),String(p.id)));el.value=old;ws443PromoClose(i);ws443PromoOverview(i);}}
+
+        async function saveComboPromotion(){const name=document.getElementById('promoComboName').value.trim(),n=Number(document.getElementById('promoComboSize').value),ids=Array.from({length:n},(_,i)=>document.getElementById('promoComboPkg'+(i+1)).value),el=document.getElementById('promoComboPrice'),price=Number(el.value),start=document.getElementById('promoStart').value,end=document.getElementById('promoEnd').value,a=Date.parse(start+':00+07:00'),b=Date.parse(end+':00+07:00');if(!name||ids.some(x=>!x)||new Set(ids).size!==n||!el.value.trim()||!Number.isFinite(price)||price<0||!Number.isFinite(a)||!Number.isFinite(b)||a>=b)return showToast('ตรวจชื่อ แพ็กเกจ ราคา และช่วงเวลา');await ws445SavePromo(()=>{promoConfig().combos.push({id:'combo-'+crypto.randomUUID(),name,packageIds:ids,price,enabled:true,startAt:new Date(a).toISOString(),endAt:new Date(b).toISOString()});});}
+        async function ws445SavePromo(mutate){if(ws445SaveBusy||ws445PackageBusy)return;const previous=JSON.parse(JSON.stringify(promoConfig()));mutate();if(!await pushSharedStoreState()){appState.promotions=previous;alert('บันทึกโปรโมชั่นไม่สำเร็จ: '+ws445SaveError);return;}saveState();renderPromotionAdmin();renderComboPromotions();showToast(ws445SheetWarning||'บันทึกโปรโมชั่นลง D1 แล้ว');}
+        async function removeComboPromotion(id){if(!confirm('ลบโปรโมชั่นนี้หรือไม่?'))return;await ws445SavePromo(()=>{promoConfig().combos=promoConfig().combos.filter(c=>c.id!==id);});}
         function renderComboPromotions(){
           const box=document.getElementById('comboPromotionsPanel');if(!box)return;
-          const combos=promoConfig().combos.filter(c=>c.enabled!==false&&Array.isArray(c.packageIds)&&c.packageIds.every(id=>appState.packages.some(p=>String(p.id)===String(id)&&isPackageAvailableForPurchase(p))));
+          const combos=promoConfig().combos.filter(c=>c.enabled!==false&&ws441Active(c)&&Array.isArray(c.packageIds)&&c.packageIds.every(id=>appState.packages.some(p=>String(p.id)===String(id)&&isPackageAvailableForPurchase(p))));
           box.classList.toggle('hidden',!combos.length||appState.currentSelectedCategory!=='ALL');
           document.getElementById('comboPromotionsCards').innerHTML=combos.map(c=>`<div class="rounded-xl border dark:border-slate-700 p-4 space-y-2"><h4 class="font-bold text-sm">${escapeHtml(c.name)}</h4><p class="text-pink-600 text-xl font-black">${Number(c.price)}฿</p><button class="w-full bg-purple-600 text-white text-xs rounded-xl py-2 font-bold" onclick="addComboPromotionToCart('${c.id}')">เพิ่มลงตะกร้า</button></div>`).join('');
         }
         function addComboPromotionToCart(id){
-          const c=promoConfig().combos.find(c=>c.id===id);if(!c)return;
+          const c=promoConfig().combos.find(c=>c.id===id);if(!c||!ws441Active(c))return showToast('โปรโมชั่นยังไม่เริ่มหรือหมดเวลาแล้ว');
           const pkgs=c.packageIds.map(id=>appState.packages.find(p=>String(p.id)===String(id)));
           if(pkgs.some(p=>!p||!isPackageAvailableForPurchase(p)))return showToast('แพ็กเกจในโปรโมชั่นไม่พร้อมขาย');
           addPromoCartItem({id:'promo-combo-'+Date.now(),appId:'promo-combo',appName:'โปรโมชั่นจับคู่',name:c.name,price:Number(c.price),promotionType:'combo',promotionId:c.id,promotionPackageIds:c.packageIds});
@@ -7099,6 +7134,7 @@ function closeEntryPopupImageLightbox(){const box=document.getElementById('entry
 document.addEventListener('click',function(e){const img=e.target.closest('#entryAnnouncementModal img');if(img&&img.src)openEntryPopupImageLightbox(img.currentSrc||img.src);});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeEntryPopupImageLightbox();});
 </script>
-</body>
+<button type="button" aria-label="กลับด้านบน" title="กลับด้านบน" onclick="window.scrollTo({top:0,behavior:'smooth'});document.scrollingElement?.scrollTo({top:0,behavior:'smooth'})" style="position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:49;width:48px;height:48px;border-radius:999px;background:#ffffff;color:#8b5cf6;border:1.8px solid #c4b5fd;box-shadow:0 6px 18px rgba(124,58,237,.18);font-size:18px;display:flex;align-items:center;justify-content:center"><i class="fa-solid fa-chevron-up" aria-hidden="true"></i></button>
+<script>setInterval(()=>{if(typeof renderComboPromotions==='function'&&!document.hidden)renderComboPromotions();},30000);</script></body>
 </html>
 
