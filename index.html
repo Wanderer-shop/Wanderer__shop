@@ -128,6 +128,12 @@ body h1, body h2, body h3, body h4 { color:var(--ws-heading); }
 body .bg-white:not(.keep-original-theme), body .dark\:bg-slate-800:not(.keep-original-theme) { background-color:var(--ws-card-bg); }
 body .border-purple-100, body .border-indigo-100, body .border-slate-200 { border-color:var(--ws-card-border); }
 body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 { background-color:var(--ws-button); }
+#ws446TermsDialog{border:2px solid var(--ws-terms-border,#c4b5fd)!important}#ws446TermsButton{border-color:var(--ws-terms-border,#c4b5fd)!important}#ws446TermsContent img{max-width:100%;height:auto}
+#ws446TermsDialog{background-color:var(--ws-terms-bg,#fff)!important;color:var(--ws-terms-text,#334155)!important}
+#ws446TermsDialog h2,#ws446TermsDialog #ws446TermsContent{color:var(--ws-terms-text,#334155)!important}
+#ws446TermsDialog button[aria-label="ปิด"]{color:var(--ws-terms-text,#334155)!important}
+#topNavShopName{background-image:none!important;color:var(--ws-logo-color,#6d28d9)!important;-webkit-text-fill-color:var(--ws-logo-color,#6d28d9)!important}
+.ws451-package-group{color:var(--ws-group-color,#2563eb)!important}
 .theme-edit-control:disabled { opacity:.7; cursor:not-allowed; }
 </style>
     <meta name="wanderer-guide-build" content="GUIDE_BACK_ABOVE_HEADER_V413_20261122">
@@ -249,6 +255,7 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
         <div class="ws434-guide-stage"><img id="ws434GuideImage" alt="รูปตัวอย่างการใช้งานขนาดใหญ่"></div>
       </div>
     </dialog>
+    <dialog id="ws446TermsDialog" aria-label="ข้อตกลงแอป" class="m-auto w-[min(92vw,700px)] max-h-[90dvh] overflow-auto rounded-2xl p-5 bg-white dark:bg-slate-800 dark:text-white"><div class="flex justify-between items-center mb-3"><h2 class="font-bold text-purple-600">ข้อตกลงแอป</h2><button type="button" aria-label="ปิด" onclick="document.getElementById('ws446TermsDialog').close()" class="text-2xl">×</button></div><div id="ws446TermsContent" class="space-y-3"></div></dialog>
     <dialog id="ws433FaqDialog" aria-labelledby="ws433FaqTitle" class="ws429-faq bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-3xl border border-purple-200 shadow-2xl">
       <div class="ws433-faq-head"><h2 id="ws433FaqTitle" class="font-bold text-lg text-purple-600 dark:text-purple-300">FAQ — คำถามที่พบบ่อย</h2><button type="button" autofocus aria-label="ปิด FAQ" onclick="ws433CloseFaq()" class="text-slate-500 hover:text-purple-600 p-2"><i class="fa-solid fa-xmark text-xl"></i></button></div>
       <div class="ws433-faq-body"><div id="ws431FaqPublic"><details><summary>สั่งซื้อสินค้าอย่างไร?</summary><p>เลือกแอป เลือกแพ็กเกจ แล้วดำเนินการผ่านตะกร้า</p></details>
@@ -505,7 +512,7 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
                     <h2 id="appDetailName" class="text-2xl font-bold">ชื่อแอป</h2>
                     <div class="bg-slate-50 dark:bg-slate-900/50 p-3 rounded-xl border border-slate-100 dark:border-slate-700/50 text-xs text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line" id="appDetailDescription">
                         รายละเอียด...
-                    </div>
+                    </div><button id="ws446TermsButton" type="button" class="inline-flex items-center gap-2 border border-purple-300 text-purple-600 rounded-xl px-4 py-2 text-sm font-bold" onclick="ws446OpenTerms()"><i class="fa-solid fa-file-lines" aria-hidden="true"></i> ดูข้อตกลงแอป</button>
                 </div>
             </div>
 
@@ -579,7 +586,7 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
                         <i class="fa-solid fa-user-shield"></i>
                     </div>
                     <div>
-                        <h2 class="font-black text-lg text-white">WANDERER Back Office <span class="text-xs px-2 py-0.5 rounded bg-purple-500/30 text-purple-300 font-normal">v3.3 Live</span></h2>
+                        <h2 class="font-black text-lg text-white">WANDERER Back Office <span class="text-xs px-2 py-0.5 rounded bg-purple-500/30 text-purple-300 font-normal">v4.51 Live</span></h2>
                         <p class="text-[11px] text-slate-400">ระบบจัดการหลังร้านและสต็อกสินค้าศูนย์กลาง</p>
                     </div>
                 </div>
@@ -711,6 +718,7 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
 
             <!-- TAB 2: PRODUCTS -->
             <div id="adminTab-products" class="hidden space-y-4">
+            <div class="bg-white dark:bg-slate-800 border border-purple-200 rounded-2xl p-5 space-y-3"><h3 class="font-bold text-purple-600">📄 จัดการข้อตกลงแอป</h3><p class="text-xs text-slate-500">เลือกแอป แล้วกรอกข้อความหรือแนบรูป จากนั้นกดบันทึกข้อตกลง (v4.49)</p><button type="button" onclick="ws446LoadTermsEditor()" class="border rounded-xl px-3 py-2 text-sm">โหลดรายชื่อแอป</button><button type="button" onclick="switchAdminTab('website-theme')" class="border rounded-xl px-3 py-2 text-sm text-purple-600">🎨 ตั้งค่าสีกรอบข้อตกลง</button><div id="ws446TermsAppPicker" class="space-y-1"><div class="relative"><input id="ws446TermsAppSearch" type="text" autocomplete="off" class="w-full border rounded-xl p-2 pr-10 dark:bg-slate-900" placeholder="พิมพ์ชื่อแอป เช่น Netflix" aria-label="พิมพ์ชื่อแอป เช่น Netflix" aria-controls="ws446TermsAppResults" aria-expanded="false"><button type="button" id="ws446TermsAppToggle" aria-label="เปิดรายการ" class="absolute right-2 top-1 p-1 text-purple-600"><i class="fa-solid fa-chevron-down"></i></button></div><div id="ws446TermsAppResults" class="hidden max-h-64 overflow-y-auto border border-purple-200 rounded-xl bg-white dark:bg-slate-900"></div></div><select hidden style="display:none" aria-hidden="true" tabindex="-1" id="ws446TermsApp" onchange="ws446LoadTermsDraft()" class="w-full border rounded-xl p-2 dark:bg-slate-900"><option value="">เลือกแอป</option></select><textarea id="ws446TermsText" maxlength="5000" rows="4" placeholder="ข้อความข้อตกลง" class="w-full border rounded-xl p-2 dark:bg-slate-900"></textarea><input id="ws446TermsUrl" type="url" placeholder="URL รูป HTTPS หรือแนบไฟล์ด้านล่าง" class="w-full border rounded-xl p-2 dark:bg-slate-900"><input id="ws446TermsFile" type="file" accept="image/jpeg,image/png,image/webp" onchange="ws446UploadTerms()"><p id="ws446TermsStatus" class="text-xs" aria-live="polite"></p><button id="ws446TermsSave" type="button" disabled onclick="ws446SaveTerms()" class="bg-purple-600 text-white rounded-xl px-4 py-2 disabled:opacity-50">บันทึกข้อตกลง</button><p class="text-xs">ล้างข้อความและลิงก์แล้วบันทึกเพื่อลบข้อตกลง</p></div>
                 <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl border border-purple-100 dark:border-slate-700 shadow-sm space-y-4">
                     <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-4 border-slate-100 dark:border-slate-700">
                         <div>
@@ -770,12 +778,12 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
                 <p id="v2ChannelHelp" class="text-xs text-slate-500">ออเดอร์เว็บไซต์ต้องมีสถานะส่งสินค้าเสร็จแล้ว (READY_FOR_DELIVERY หรือ COMPLETED)</p>
                 <label class="block text-sm font-semibold">เลขออเดอร์ที่ส่งสินค้าแล้ว</label><input id="v2OrderId" placeholder="เช่น ORD-20261101-12345" class="border rounded-lg p-2 w-full">
                 <label for="v2LinkCardType" class="block text-sm font-semibold">เลือกประเภทบัตรที่จะรับแต้ม (หนึ่งออเดอร์เข้าบัตรเดียว)</label>
-                <select id="v2LinkCardType" class="border rounded-lg p-2 w-full dark:bg-slate-800">
+                <select id="v2LinkCardType" onchange="ws446PointLimit()" class="border rounded-lg p-2 w-full dark:bg-slate-800">
                   <option value="premium">⭐ แอพพรีเมี่ยม / เติมนิยาย — บัตร 10 แต้ม</option>
                   <option value="game">🎮 เติมเกม — บัตร 15 แต้ม</option>
                 </select>
                 <p class="text-xs text-slate-500">ระบบตรวจสถานะจัดส่งและประเภทบัตร และป้องกันแต้มซ้ำจากออเดอร์เดียว</p>
-                <label class="block text-sm font-semibold" for="v2LinkPoints">จำนวนแต้มที่จะให้ (1–15)</label><input id="v2LinkPoints" type="number" min="1" max="15" step="1" value="1" class="border rounded-lg p-2 w-full dark:bg-slate-800"><p class="text-xs text-amber-700">ออเดอร์เว็บต้องไม่เกินแต้มที่หมวดอนุญาต • ออเดอร์ LINE ต้องเท่ากับแต้มที่ลงทะเบียนไว้</p>
+                <label class="block text-sm font-semibold" for="v2LinkPoints">จำนวนแต้มสะสมที่ออก</label><div class="flex items-center gap-2"><button id="ws448Minus" type="button" disabled onclick="ws448Adjust(-1)" class="border border-purple-300 text-purple-600 rounded-xl w-10 h-10 disabled:opacity-40" aria-label="ลดแต้ม">−</button><input id="v2LinkPoints" type="number" min="1" max="1" step="1" value="1" disabled class="border rounded-lg p-2 w-full dark:bg-slate-800" oninput="ws446PointLimit(false)" onchange="ws446PointLimit()"><button id="ws448Plus" type="button" disabled onclick="ws448Adjust(1)" class="border border-purple-300 text-purple-600 rounded-xl w-10 h-10 disabled:opacity-40" aria-label="เพิ่มแต้ม">+</button></div><div id="ws448Stars" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div><p id="ws448PointsCount" class="text-purple-600 font-bold text-sm" aria-live="polite">กำลังโหลดเกณฑ์บัตร...</p><button type="button" onclick="v2LoadAdmin()" class="text-xs underline text-purple-600">โหลดเกณฑ์บัตรใหม่</button><p id="ws446PointHint" class="text-xs text-amber-700"></p>
                 <p class="text-xs text-indigo-700 dark:text-indigo-300">กรอกแค่เลขออเดอร์ที่อนุมัติสลิปแล้ว ลูกค้าจะเปิดลิงก์เพื่อรับแต้มเข้าบัตรบนอุปกรณ์ของตนเอง ไม่ต้องขอ Card ID</p><input id="v2GuestId" type="hidden" value="">
                 <details id="v2LineRegistration" class="hidden border rounded-xl p-3 bg-amber-50 dark:bg-slate-900 space-y-2"><summary class="font-bold cursor-pointer">🟢 ลูกค้าสั่งทาง LINE และส่งรหัสแล้ว — ลงทะเบียนรับแต้ม</summary>
                   <p class="text-xs mt-2">เฉพาะออเดอร์ที่แอดมินขายตรงในแชท LINE และยังไม่มีในระบบเท่านั้น หากลูกค้ากดสั่งจากหน้าเว็บผ่านปุ่ม LINE OA จะมีเลข LINE- ในรายการออเดอร์อยู่แล้ว ไม่ต้องลงทะเบียนซ้ำ</p>
@@ -898,11 +906,11 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                             <div>
                                 <span class="text-[10px] text-slate-400 font-bold block mb-1">เลือกหมวดหมู่หลัก:</span>
-                                <select id="formTemplateCategorySelect" onchange="handleFormTemplateCategoryChange()" class="w-full px-3 py-1.5 rounded-xl border dark:bg-slate-800 font-bold text-purple-600"></select>
+                                <div id="formTemplateCategorySelectPicker" class="space-y-1 min-w-0 w-full"><div class="relative"><input id="formTemplateCategorySelectSearch" type="text" autocomplete="off" class="w-full border rounded-xl p-2 pr-10 dark:bg-slate-900" placeholder="พิมพ์ชื่อหมวดหมู่" aria-label="พิมพ์ชื่อหมวดหมู่" aria-controls="formTemplateCategorySelectResults" aria-expanded="false"><button type="button" id="formTemplateCategorySelectToggle" aria-label="เปิดรายการ" class="absolute right-2 top-1 p-1 text-purple-600"><i class="fa-solid fa-chevron-down"></i></button></div><div id="formTemplateCategorySelectResults" class="hidden max-h-64 overflow-y-auto border border-purple-200 rounded-xl bg-white dark:bg-slate-900"></div></div><select hidden style="display:none" aria-hidden="true" tabindex="-1" id="formTemplateCategorySelect" onchange="handleFormTemplateCategoryChange()" class="w-full px-3 py-1.5 rounded-xl border dark:bg-slate-800 font-bold text-purple-600"></select>
                             </div>
                             <div>
                                 <span class="text-[10px] text-slate-400 font-bold block mb-1">เลือกแอปพลิเคชัน:</span>
-                                <select id="formTemplateAppSelect" onchange="handleFormTemplateAppChange()" class="w-full px-3 py-1.5 rounded-xl border dark:bg-slate-800 font-bold text-indigo-600"></select>
+                                <div id="formTemplateAppSelectPicker" class="space-y-1 min-w-0 w-full"><div class="relative"><input id="formTemplateAppSelectSearch" type="text" autocomplete="off" class="w-full border rounded-xl p-2 pr-10 dark:bg-slate-900" placeholder="พิมพ์ชื่อแอป เช่น Netflix" aria-label="พิมพ์ชื่อแอป เช่น Netflix" aria-controls="formTemplateAppSelectResults" aria-expanded="false"><button type="button" id="formTemplateAppSelectToggle" aria-label="เปิดรายการ" class="absolute right-2 top-1 p-1 text-purple-600"><i class="fa-solid fa-chevron-down"></i></button></div><div id="formTemplateAppSelectResults" class="hidden max-h-64 overflow-y-auto border border-purple-200 rounded-xl bg-white dark:bg-slate-900"></div></div><select hidden style="display:none" aria-hidden="true" tabindex="-1" id="formTemplateAppSelect" onchange="handleFormTemplateAppChange()" class="w-full px-3 py-1.5 rounded-xl border dark:bg-slate-800 font-bold text-indigo-600"></select>
                             </div>
                         </div>
 
@@ -1047,14 +1055,18 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
                   <label class="font-bold">สีปุ่มหลัก<input id="themeButtonColor" type="color" value="#7c3aed" class="theme-edit-control block w-full h-11 mt-1 rounded-lg border"></label>
                   <label class="font-bold">สีพื้นหลังการ์ด<input id="themeCardBg" type="color" value="#ffffff" class="theme-edit-control block w-full h-11 mt-1 rounded-lg border"></label>
                   <label class="font-bold">สีกรอบการ์ด<input id="themeCardBorder" type="color" value="#e9d5ff" class="theme-edit-control block w-full h-11 mt-1 rounded-lg border"></label>
-                  <label class="font-bold sm:col-span-2">แบบอักษร<select id="themeFontFamily" class="theme-edit-control block w-full mt-1 px-3 py-2 rounded-xl border dark:bg-slate-900"><option value="system">ค่าเริ่มต้นของอุปกรณ์</option><option value="prompt">Prompt</option><option value="sarabun">Sarabun</option><option value="sans">Arial / Sans-serif</option></select></label>
+                  <label class="font-bold">สีตัวอักษรโลโก้ร้าน<input id="themeLogoColor" type="color" value="#6d28d9" class="theme-edit-control block w-full h-11 mt-1 rounded-lg border"></label><label class="font-bold">สีตัวอักษรกลุ่มแพ็กเกจ (Package Group)<input id="themeGroupColor" type="color" value="#2563eb" class="theme-edit-control block w-full h-11 mt-1 rounded-lg border"></label><label class="font-bold sm:col-span-2">แบบอักษร<select id="themeFontFamily" class="theme-edit-control block w-full mt-1 px-3 py-2 rounded-xl border dark:bg-slate-900"><option value="system">ค่าเริ่มต้นของอุปกรณ์</option><option value="prompt">Prompt</option><option value="sarabun">Sarabun</option><option value="sans">Arial / Sans-serif</option></select></label>
                   <label class="font-bold sm:col-span-2">ขนาดตัวอักษรทั้งเว็บไซต์ <span id="themeFontSizeValue">100%</span>
                     <input id="themeFontSize" type="range" min="85" max="125" step="5" value="100" class="theme-edit-control block w-full mt-2" aria-label="ขนาดตัวอักษรเว็บไซต์">
                     <span class="block text-[10px] text-slate-500 mt-1">85% เล็กลง · 100% ปกติ · 125% ใหญ่ขึ้น (ปรับรวมทั้งเว็บ)</span>
                   </label>
                 </div>
                 <div class="rounded-2xl p-4 border" id="websiteThemeSample"><h4 class="font-bold mb-2">ตัวอย่างการ์ด</h4><p class="text-xs mb-3">ตัวอย่างสีตัวอักษรและกรอบการ์ดที่ตั้งค่าไว้</p><button type="button" class="px-4 py-2 rounded-xl text-white text-xs font-bold">ปุ่มตัวอย่าง</button></div>
-                <p id="websiteThemeStatus" class="text-xs text-slate-500">โหมดดูอย่างเดียว — กด “แก้ไขสี” เพื่อเปลี่ยนค่า</p>
+                <div class="space-y-2"><p id="ws451LogoSample" class="font-black">WANDERER SHOP</p><p id="ws451GroupSample" class="font-bold">กลุ่มแพ็กเกจ (Package Group)</p></div><p id="websiteThemeStatus" class="text-xs text-slate-500">โหมดดูอย่างเดียว — กด “แก้ไขสี” เพื่อเปลี่ยนค่า</p>
+              </div>
+              <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl border border-purple-100 dark:border-slate-700 shadow-sm space-y-4">
+                <h3 class="font-bold text-md">🎨 ปรับแต่งการ์ดข้อตกลงแอป</h3><p class="text-xs text-slate-500">กดแก้ไขสี แล้วบันทึกพร้อมการตั้งค่าธีมด้านบน</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs"><label class="font-bold">สีกรอบข้อตกลงแอป<input id="themeTermsBorder" type="color" value="#c4b5fd" class="theme-edit-control block w-full h-11 mt-1 rounded-lg border"></label><label class="font-bold">สีตัวอักษรข้อตกลงแอป<input id="themeTermsText" type="color" value="#334155" class="theme-edit-control block w-full h-11 mt-1 rounded-lg border"></label><label class="font-bold">สีพื้นหลังการ์ดข้อตกลงแอป<input id="themeTermsBg" type="color" value="#ffffff" class="theme-edit-control block w-full h-11 mt-1 rounded-lg border"></label></div><div id="ws449TermsSample" class="rounded-xl p-3 border-2"><strong>ตัวอย่างกรอบข้อตกลงแอป</strong><p class="text-xs mt-1">ข้อความหรือรูปข้อตกลง</p></div><div class="flex flex-wrap gap-2"><button type="button" onclick="enableWebsiteThemeEdit(true)" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">✏️ แก้ไขสี</button><button type="button" onclick="saveWebsiteTheme()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">💾 บันทึก</button></div>
               </div>
             </div>
 
@@ -1136,63 +1148,7 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
                     <div class="space-y-3 pt-2 border-t dark:border-slate-700">
                         <h4 class="font-bold text-xs text-purple-600">📞 ช่องทางติดต่อร้านค้า (ตั้งค่าพร้อมปุ่ม เปิด/ปิด):</h4>
                         
-                        <div class="p-3 bg-emerald-50/60 dark:bg-slate-900 rounded-2xl border border-emerald-100 dark:border-slate-700 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-                            <div class="flex items-center gap-2 w-full sm:w-auto">
-                                <i class="fa-brands fa-line text-emerald-500 text-2xl"></i>
-                                <span class="font-bold">LINE Official Account</span>
-                            </div>
-                            <div class="w-full sm:w-auto sm:min-w-[430px] space-y-2">
-                                <div class="flex items-center gap-2">
-                                    <label class="text-[10px] text-slate-500 font-bold shrink-0 w-16">LINE ID</label>
-                                    <input type="text" id="adminInputLineId" value="@997pfoig" placeholder="@id" class="px-3 py-1.5 text-xs rounded-xl border dark:bg-slate-800 flex-1">
-                                    <button type="button" onclick="copyToClipboard(document.getElementById('adminInputLineId').value)" class="px-2.5 py-1.5 bg-white dark:bg-slate-800 border rounded-xl text-emerald-700 text-[10px] font-bold">
-                                        <i class="fa-solid fa-copy"></i> คัดลอก ID
-                                    </button>
-                                </div>
-                                <div class="flex items-center gap-2">
-                                    <label class="text-[10px] text-slate-500 font-bold shrink-0 w-16">ลิงก์</label>
-                                    <input type="url" id="adminInputLineUrl" value="" placeholder="https://lin.ee/..." class="px-3 py-1.5 text-xs rounded-xl border dark:bg-slate-800 flex-1">
-                                    <button type="button" onclick="copyToClipboard(document.getElementById('adminInputLineUrl').value)" class="px-2.5 py-1.5 bg-white dark:bg-slate-800 border rounded-xl text-emerald-700 text-[10px] font-bold">
-                                        <i class="fa-solid fa-link"></i> คัดลอกลิงก์
-                                    </button>
-                                </div>
-                                <div class="flex justify-end">
-                                    <label class="inline-flex items-center cursor-pointer shrink-0">
-
-                                    <input type="checkbox" id="adminLineEnableToggle" checked class="sr-only peer">
-                                    <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="p-3 bg-slate-100 dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-                            <div class="flex items-center gap-2 w-full sm:w-auto">
-                                <i class="fa-brands fa-x-twitter text-slate-800 dark:text-white text-2xl"></i>
-                                <span class="font-bold">Twitter / X</span>
-                            </div>
-                            <div class="flex items-center gap-3 w-full sm:w-auto">
-                                <input type="text" id="adminInputTwitter" value="https://twitter.com/wanderer_shop" placeholder="https://..." class="px-3 py-1.5 text-xs rounded-xl border dark:bg-slate-800 flex-1">
-                                <label class="inline-flex items-center cursor-pointer shrink-0">
-                                    <input type="checkbox" id="adminTwitterEnableToggle" checked class="sr-only peer">
-                                    <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-slate-800 dark:peer-checked:bg-slate-600"></div>
-                                </label>
-                            </div>
-                        </div>
-
-                        <div class="p-3 bg-blue-50/60 dark:bg-slate-900 rounded-2xl border border-blue-100 dark:border-slate-700 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-                            <div class="flex items-center gap-2 w-full sm:w-auto">
-                                <i class="fa-brands fa-facebook text-blue-600 text-2xl"></i>
-                                <span class="font-bold">Facebook Page</span>
-                            </div>
-                            <div class="flex items-center gap-3 w-full sm:w-auto">
-                                <input type="text" id="adminInputFacebook" value="https://facebook.com/wanderershop" placeholder="https://..." class="px-3 py-1.5 text-xs rounded-xl border dark:bg-slate-800 flex-1">
-                                <label class="inline-flex items-center cursor-pointer shrink-0">
-                                    <input type="checkbox" id="adminFacebookEnableToggle" checked class="sr-only peer">
-                                    <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
-                                </label>
-                            </div>
-                        </div>
+                        <div id="ws446Contacts" class="space-y-3"></div><button type="button" onclick="ws446AddContact()" class="border border-purple-300 text-purple-600 rounded-xl px-4 py-2 font-bold text-sm">+ เพิ่มช่องทางติดต่อ</button>
                     </div>
                 </div>
 
@@ -1563,8 +1519,8 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
                     <i class="fa-solid fa-wand-magic-sparkles"></i> ดึงแม่แบบฟอร์มจัดส่งแอป:
                 </span>
                 <div class="grid grid-cols-2 gap-2">
-                    <select id="adminEditTemplateCatSelect" onchange="handleAdminEditCatChange()" class="px-2 py-1.5 rounded-xl border dark:bg-slate-800 font-medium"></select>
-                    <select id="adminEditTemplateAppSelect" class="px-2 py-1.5 rounded-xl border dark:bg-slate-800 font-medium"></select>
+                    <div id="adminEditTemplateCatSelectPicker" class="space-y-1 min-w-0 w-full"><div class="relative"><input id="adminEditTemplateCatSelectSearch" type="text" autocomplete="off" class="w-full border rounded-xl p-2 pr-10 dark:bg-slate-900" placeholder="พิมพ์ชื่อหมวดหมู่" aria-label="พิมพ์ชื่อหมวดหมู่" aria-controls="adminEditTemplateCatSelectResults" aria-expanded="false"><button type="button" id="adminEditTemplateCatSelectToggle" aria-label="เปิดรายการ" class="absolute right-2 top-1 p-1 text-purple-600"><i class="fa-solid fa-chevron-down"></i></button></div><div id="adminEditTemplateCatSelectResults" class="hidden max-h-64 overflow-y-auto border border-purple-200 rounded-xl bg-white dark:bg-slate-900"></div></div><select hidden style="display:none" aria-hidden="true" tabindex="-1" id="adminEditTemplateCatSelect" onchange="handleAdminEditCatChange()" class="px-2 py-1.5 rounded-xl border dark:bg-slate-800 font-medium"></select>
+                    <div id="adminEditTemplateAppSelectPicker" class="space-y-1 min-w-0 w-full"><div class="relative"><input id="adminEditTemplateAppSelectSearch" type="text" autocomplete="off" class="w-full border rounded-xl p-2 pr-10 dark:bg-slate-900" placeholder="พิมพ์ชื่อแอป เช่น Netflix" aria-label="พิมพ์ชื่อแอป เช่น Netflix" aria-controls="adminEditTemplateAppSelectResults" aria-expanded="false"><button type="button" id="adminEditTemplateAppSelectToggle" aria-label="เปิดรายการ" class="absolute right-2 top-1 p-1 text-purple-600"><i class="fa-solid fa-chevron-down"></i></button></div><div id="adminEditTemplateAppSelectResults" class="hidden max-h-64 overflow-y-auto border border-purple-200 rounded-xl bg-white dark:bg-slate-900"></div></div><select hidden style="display:none" aria-hidden="true" tabindex="-1" id="adminEditTemplateAppSelect" class="px-2 py-1.5 rounded-xl border dark:bg-slate-800 font-medium"></select>
                 </div>
                 <button onclick="applyTemplateToEditArea()" class="w-full py-1.5 bg-indigo-50 hover:bg-indigo-100 dark:bg-slate-700 text-indigo-700 dark:text-indigo-300 font-bold rounded-xl text-[11px] transition border border-indigo-200 dark:border-slate-600">
                     <i class="fa-solid fa-file-import mr-1"></i> วางแม่แบบข้อความที่เลือกลงในกล่องส่งงาน
@@ -1685,20 +1641,11 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
             <div class="space-y-3 text-xs">
                 <div>
                     <label class="block font-medium mb-1">เลือกหมวดหมู่หลัก:</label>
-                    <select id="appCategorySelect" class="w-full px-3 py-2 border rounded-xl dark:bg-slate-900 font-bold"></select>
+                    <div id="appCategorySelectPicker" class="space-y-1"><div class="relative"><input id="appCategorySelectSearch" type="text" autocomplete="off" class="w-full border rounded-xl p-2 pr-10 dark:bg-slate-900" placeholder="พิมพ์ชื่อหมวดหมู่" aria-label="พิมพ์ชื่อหมวดหมู่" aria-controls="appCategorySelectResults" aria-expanded="false"><button type="button" id="appCategorySelectToggle" aria-label="เปิดรายการ" class="absolute right-2 top-1 p-1 text-purple-600"><i class="fa-solid fa-chevron-down"></i></button></div><div id="appCategorySelectResults" class="hidden max-h-64 overflow-y-auto border border-purple-200 rounded-xl bg-white dark:bg-slate-900"></div></div><select hidden style="display:none" aria-hidden="true" tabindex="-1" id="appCategorySelect" class="w-full px-3 py-2 border rounded-xl dark:bg-slate-900 font-bold"></select>
                 </div>
                 <div>
                     <label class="block font-medium mb-1">ชื่อแอป/เกม:</label>
                     <input type="text" id="appNameInput" placeholder="เช่น Netflix 4K" class="w-full px-3 py-2 border rounded-xl dark:bg-slate-900">
-                </div>
-                <div>
-                    <label class="block font-medium mb-1">ระบบปฏิบัติการ:</label>
-                    <select id="appOsTypeSelect" class="w-full px-3 py-2 border rounded-xl dark:bg-slate-900">
-                        <option value="ALL">รองรับทุกระบบ (iOS / Android / PC)</option>
-                        <option value="IOS">iOS</option>
-                        <option value="ANDROID">Android</option>
-                        <option value="PC">PC</option>
-                    </select>
                 </div>
                 <div>
                     <label class="block font-medium mb-1">URL รูปโลโก้แอป:</label>
@@ -1723,7 +1670,7 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
             <div class="space-y-3 text-xs">
                 <div>
                     <label class="block font-medium mb-1">เลือกแอปพลิเคชัน:</label>
-                    <select id="packageAppSelect" class="w-full px-3 py-2 border rounded-xl dark:bg-slate-900 font-bold"></select>
+                    <div id="packageAppSelectPicker" class="space-y-1 min-w-0 w-full"><div class="relative"><input id="packageAppSelectSearch" type="text" autocomplete="off" class="w-full border rounded-xl p-2 pr-10 dark:bg-slate-900" placeholder="พิมพ์ชื่อแอป เช่น Netflix" aria-label="พิมพ์ชื่อแอป เช่น Netflix" aria-controls="packageAppSelectResults" aria-expanded="false"><button type="button" id="packageAppSelectToggle" aria-label="เปิดรายการ" class="absolute right-2 top-1 p-1 text-purple-600"><i class="fa-solid fa-chevron-down"></i></button></div><div id="packageAppSelectResults" class="hidden max-h-64 overflow-y-auto border border-purple-200 rounded-xl bg-white dark:bg-slate-900"></div></div><select hidden style="display:none" aria-hidden="true" tabindex="-1" id="packageAppSelect" class="w-full px-3 py-2 border rounded-xl dark:bg-slate-900 font-bold"></select>
                 </div>
                 <div>
                     <label class="block font-medium mb-1">กลุ่มแพ็กเกจ (Package Group):</label>
@@ -2040,6 +1987,7 @@ body button.bg-purple-600, body button.bg-indigo-600, body button.bg-violet-600 
                 sharedStateLastUpdatedAt = data.updated_at || cloud.updatedAt || null;
                 // Private order data stays out of the public catalog cache.
                 saveLocalCatalogCache();
+                applyWebsiteTheme();
                 return true;
             } catch (e) {
                 console.warn('Could not load D1 store state:', e.message || e);
@@ -3095,12 +3043,27 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
             if(!src||isSearchPageImageUrlV425(src))return '';
             return `<div class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-2xl border border-purple-100 dark:border-slate-700 bg-white dark:bg-slate-800 overflow-hidden flex items-center justify-center"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(src)}" alt="รูป ${esc(pkg.name)}" class="w-full h-full object-contain" onerror="this.onerror=null;this.parentElement.style.display='none'"></div>`;
         }
+        let ws446TermsCurrent=null,ws446TermsSeq=0,ws446TermsEditSeq=0;
+        let ws448TermsState='loading',ws448TermsError='',ws448TermsAppId='';
+        async function ws446LoadPublicTerms(id){const seq=++ws446TermsSeq;ws448TermsAppId=id;ws448TermsState='loading';ws448TermsError='';ws446TermsCurrent=null;const btn=document.getElementById('ws446TermsButton');btn.classList.remove('hidden');try{const data=await centralRequest('/app-terms?appId='+encodeURIComponent(id));if(seq!==ws446TermsSeq)return;ws446TermsCurrent=data.terms;ws448TermsState='ready'}catch(e){if(seq!==ws446TermsSeq)return;ws448TermsState='error';ws448TermsError=e.message;console.warn('App terms load failed',e.message)}finally{if(seq===ws446TermsSeq&&document.getElementById('ws446TermsDialog').open)ws446OpenTerms()}}
+        function ws446OpenTerms(){const t=ws446TermsCurrent,root=document.getElementById('ws446TermsContent'),dialog=document.getElementById('ws446TermsDialog');root.replaceChildren();if(ws448TermsState==='loading')root.append(v2Node('p','text-sm','กำลังโหลดข้อตกลง...'));else if(ws448TermsState==='error'){root.append(v2Node('p','text-sm text-red-600','โหลดข้อตกลงไม่สำเร็จ'));if(appState.isAdminLoggedIn)root.append(v2Node('p','text-xs break-words',ws448TermsError));const retry=v2Node('button','border rounded-lg px-3 py-2 text-purple-600','ลองใหม่');retry.type='button';retry.onclick=()=>{ws446LoadPublicTerms(ws448TermsAppId);ws446OpenTerms()};root.append(retry)}else if(!t?.text&&!t?.imageUrl)root.append(v2Node('p','text-sm','ยังไม่มีข้อตกลงสำหรับแอปนี้'));else{if(t.text)root.append(v2Node('p','whitespace-pre-wrap break-words text-sm',t.text));if(t.imageUrl&&ws446ContactUrl(t.imageUrl)){const a=v2Node('a','block');a.href=t.imageUrl;a.target='_blank';a.rel='noopener noreferrer';const img=v2Node('img','w-full h-auto rounded-xl');img.src=t.imageUrl;img.alt='รูปข้อตกลงแอป (กดเพื่อเปิดรูปเต็ม)';a.append(img);root.append(a)}}if(!dialog.open)dialog.showModal()}
+        function ws449InitPicker(id){
+          const sel=document.getElementById(id),input=document.getElementById(id+'Search'),root=document.getElementById(id+'Results'),wrap=document.getElementById(id+'Picker'),toggle=document.getElementById(id+'Toggle');
+          const close=()=>{root.classList.add('hidden');input.setAttribute('aria-expanded','false')};
+          const sync=()=>{input.value=sel.value?(sel.selectedOptions[0]?.textContent||''):'';close()};
+          const render=(all=false)=>{const q=all?'':input.value.trim().toLowerCase();root.replaceChildren();root.classList.remove('hidden');input.setAttribute('aria-expanded','true');for(const o of sel.options){if(!o.value||!(o.textContent+' '+o.value).toLowerCase().includes(q))continue;const b=document.createElement('button');b.type='button';b.className='block w-full text-left px-3 py-2 border-b border-purple-100 hover:bg-purple-50 dark:hover:bg-slate-800 break-words';const title=document.createElement('strong');title.className='block text-purple-600';title.textContent=o.textContent;const meta=document.createElement('small');meta.className='block text-slate-500';meta.textContent='ID: '+o.value;b.append(title,meta);b.onclick=()=>{sel.value=o.value;sync();sel.dispatchEvent(new Event('change',{bubbles:true}))};b.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();(e.key==='ArrowDown'?b.nextElementSibling:b.previousElementSibling)?.focus()}else if(e.key==='Escape'){input.focus();close()}};root.append(b)}if(!root.children.length){const empty=document.createElement('p');empty.className='p-3 text-sm text-slate-500';empty.textContent='ไม่พบรายการ';root.append(empty)}};
+          input.onfocus=()=>render(Boolean(sel.value));input.oninput=()=>{if(sel.value&&!['formTemplateAppSelect','adminEditTemplateAppSelect','formTemplateCategorySelect','adminEditTemplateCatSelect'].includes(id)){sel.value='';sel.dispatchEvent(new Event('change',{bubbles:true}))}render()};toggle.onclick=()=>root.classList.contains('hidden')?render(true):close();input.onkeydown=e=>{if(e.key==='Escape')close();if(e.key==='ArrowDown'||e.key==='Enter'){e.preventDefault();if(root.classList.contains('hidden'))render();root.querySelector('button')?.focus()}};wrap.onfocusout=e=>{if(!wrap.contains(e.relatedTarget)){if(['formTemplateAppSelect','adminEditTemplateAppSelect','formTemplateCategorySelect','adminEditTemplateCatSelect'].includes(id))sync();else close()}};sync();
+        }
+        function ws446LoadTermsEditor(){const el=document.getElementById('ws446TermsApp'),old=el.value;el.replaceChildren(new Option('เลือกแอป',''));for(const a of appState.apps||[])if(a.id)el.add(new Option(a.name,a.id));if([...el.options].some(o=>o.value===old))el.value=old;ws449InitPicker(el.id);ws446LoadTermsDraft()}
+        async function ws446LoadTermsDraft(){const id=document.getElementById('ws446TermsApp').value,seq=++ws446TermsEditSeq,save=document.getElementById('ws446TermsSave'),status=document.getElementById('ws446TermsStatus');save.disabled=true;document.getElementById('ws446TermsText').value='';document.getElementById('ws446TermsUrl').value='';if(!id){status.textContent='กรุณาเลือกแอป';return;}status.textContent='กำลังโหลดข้อตกลง...';try{const r=await centralRequest('/app-terms?appId='+encodeURIComponent(id));if(seq!==ws446TermsEditSeq)return;document.getElementById('ws446TermsText').value=r.terms?.text||'';document.getElementById('ws446TermsUrl').value=r.terms?.imageUrl||'';save.disabled=false;status.textContent='โหลดข้อมูลแล้ว'}catch(e){if(seq===ws446TermsEditSeq)status.textContent=e.message}}
+        async function ws446UploadTerms(){const f=document.getElementById('ws446TermsFile'),file=f.files?.[0],seq=ws446TermsEditSeq,save=document.getElementById('ws446TermsSave'),status=document.getElementById('ws446TermsStatus');if(!file||save.disabled)return;save.disabled=true;f.disabled=true;try{const blob=await guideCompressImage(file),fd=new FormData();fd.append('image',blob,'terms.jpg');const res=await fetch(CENTRAL_API_URL+'/admin/guide-image',{method:'POST',headers:{Authorization:'Bearer '+sessionStorage.getItem('wanderer_admin_session')},body:fd});const data=await res.json();if(!res.ok||data.error)throw Error(data.error||'อัปโหลดไม่สำเร็จ');if(seq===ws446TermsEditSeq){document.getElementById('ws446TermsUrl').value=data.imageUrl;status.textContent='อัปโหลดแล้ว กรุณากดบันทึก'}}catch(e){if(seq===ws446TermsEditSeq)status.textContent=e.message}finally{f.disabled=false;f.value='';if(seq===ws446TermsEditSeq)save.disabled=false}}
+        async function ws446SaveTerms(){const id=document.getElementById('ws446TermsApp').value,seq=ws446TermsEditSeq,save=document.getElementById('ws446TermsSave');if(!id||save.disabled)return;save.disabled=true;try{await centralRequest('/admin/app-terms','PUT',{appId:id,text:document.getElementById('ws446TermsText').value,imageUrl:document.getElementById('ws446TermsUrl').value.trim()});showToast('บันทึกข้อตกลงสำเร็จ');if(seq===ws446TermsEditSeq)document.getElementById('ws446TermsStatus').textContent='บันทึกข้อตกลงลง D1 สำเร็จ'}catch(e){if(seq===ws446TermsEditSeq)document.getElementById('ws446TermsStatus').textContent='บันทึกไม่สำเร็จ: '+e.message;showToast(e.message)}finally{if(seq===ws446TermsEditSeq)save.disabled=false}}
         function renderAppDetailPage(appId) {
             const app = appState.apps.find(a => a.id === appId);
             if (!app) return;
 
             document.getElementById('appDetailName').innerText = cleanPublicLabel(app.name) || 'สินค้า';
-            document.getElementById('appDetailDescription').innerText = app.description || '';
+            document.getElementById('appDetailDescription').innerText = app.description || '';ws446LoadPublicTerms(appId);
             document.getElementById('appDetailLogo').innerHTML = `<img src="${app.iconUrl}" class="w-full h-full object-cover">`;
 
             const cat = appState.categories.find(c => c.id === app.categoryId);
@@ -3137,7 +3100,7 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
                         <div class="flex items-start gap-2">
                             <span class="mt-0.5 text-blue-500 text-base" aria-hidden="true"><i class="fa-solid fa-thumbtack"></i></span>
                             <div class="min-w-0 flex-1">
-                                <div class="text-sm sm:text-base font-extrabold text-blue-600 dark:text-blue-300 break-words">${escapeHtml(groupLabel)}</div>
+                                <div class="text-sm sm:text-base font-extrabold ws451-package-group text-blue-600 dark:text-blue-300 break-words">${escapeHtml(groupLabel)}</div>
                                 <div class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">กลุ่มแพ็กเกจ · ${groupItems.length} รายการ</div>
                             </div>
                         </div>
@@ -4050,44 +4013,17 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
         }
 
         function openContactModal() {
-            const box = document.getElementById('contactModalButtonsBox');
-            box.innerHTML = '';
-
-            if (appState.settings.lineEnabled && String(appState.settings.lineId || '').trim()) {
-                const rawId = String(appState.settings.lineId).trim();
-                const configuredUrl = safeUrl(appState.settings.lineUrl);
-                const linePathId = rawId.startsWith('@') ? rawId : '@' + rawId;
-                const lineHref = configuredUrl || `https://line.me/R/ti/p/${encodeURIComponent(linePathId)}`;
-
-                box.innerHTML += `
-                    <div class="p-3 bg-emerald-50 dark:bg-slate-900 rounded-2xl border border-emerald-100 dark:border-slate-700">
-                        <div class="text-[10px] text-emerald-700 dark:text-emerald-300 font-bold mb-1">LINE Official Account</div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-[10px] font-bold text-slate-400">ID</span>
-                            <span class="font-black text-sm flex-1">${rawId}</span>
-                            <button type="button" onclick="copyToClipboard('${rawId.replace(/'/g, "\\'")}')" class="px-2.5 py-1.5 bg-white dark:bg-slate-800 text-emerald-700 rounded-lg text-[10px] font-bold border">
-                                <i class="fa-solid fa-copy mr-1"></i> คัดลอก ID
-                            </button>
-                        </div>
-                        <div class="mt-2 flex items-center gap-2">
-                            <span class="text-[10px] font-bold text-slate-400">ลิงก์</span>
-                            <span class="text-[10px] text-slate-500 dark:text-slate-400 truncate flex-1">${lineHref}</span>
-                        </div>
-                        <button type="button" onclick="window.open('${lineHref.replace(/'/g, "\\'")}', '_blank')" class="mt-2 w-full py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-2xl text-xs flex items-center justify-center gap-2 shadow-sm">
-                            <i class="fa-brands fa-line text-lg"></i> เปิด LINE Official Account
-                        </button>
-                    </div>`;
+            const box=document.getElementById('contactModalButtonsBox');box.replaceChildren();
+            for(const c of ws447Contacts(appState.settings)){
+                if(!c.enabled||(!c.name.trim()&&!ws446ContactUrl(c.url)))continue;
+                const row=v2Node('div','border border-purple-100 dark:border-slate-700 rounded-2xl p-3 space-y-2');
+                const heading=v2Node('div','flex items-center gap-3');heading.append(ws447ContactIcon(c.platform),v2Node('strong','text-sm break-words',ws447ContactLabel(c.platform)));row.append(heading);
+                const actions=v2Node('div','flex flex-wrap gap-2');
+                if(c.name.trim()){row.append(v2Node('p','text-sm break-all',c.name));const copy=v2Node('button','flex-1 border border-purple-300 text-purple-600 rounded-xl px-3 py-2 text-xs font-bold','คัดลอกชื่อ / ID');copy.type='button';copy.onclick=()=>copyToClipboard(c.name);actions.append(copy);}
+                const href=ws446ContactUrl(c.url);if(href){const link=v2Node('a','flex-1 text-center bg-purple-600 text-white rounded-xl px-3 py-2 text-xs font-bold','เปิดช่องทางติดต่อ');link.href=href;link.target='_blank';link.rel='noopener noreferrer';actions.append(link);}
+                row.append(actions);box.append(row);
             }
-
-            if (appState.settings.twitterEnabled && safeUrl(appState.settings.twitterUrl)) {
-                box.innerHTML += `<a href="${safeUrl(appState.settings.twitterUrl)}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-2xl text-xs flex items-center justify-center gap-2 shadow-sm"><i class="fa-brands fa-x-twitter text-lg"></i> Twitter / X</a>`;
-            }
-
-            if (appState.settings.facebookEnabled && safeUrl(appState.settings.facebookUrl)) {
-                box.innerHTML += `<a href="${safeUrl(appState.settings.facebookUrl)}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl text-xs flex items-center justify-center gap-2 shadow-sm"><i class="fa-brands fa-facebook text-lg"></i> Facebook Page</a>`;
-            }
-
-            if (!box.innerHTML) box.innerHTML = '<p class="text-xs text-slate-400">ยังไม่มีช่องทางติดต่อที่เปิดใช้งาน</p>';
+            if(!box.children.length)box.append(v2Node('p','text-xs text-slate-400','ยังไม่มีช่องทางติดต่อที่เปิดใช้งาน'));
             document.getElementById('contactModal').classList.remove('hidden');
         }
         function closeContactModal() { document.getElementById('contactModal').classList.add('hidden'); }
@@ -4209,7 +4145,20 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
             document.getElementById('adminBankSlipNote').value = a.slipNote || '';
         }
 
-        let v2Cfg=null;
+        let v2Cfg=null,ws446SavedThresholds={};
+        function ws446PointLimit(clamp=true){
+          const type=document.getElementById('v2LinkCardType')?.value,field=document.getElementById('v2LinkPoints');if(!field)return;
+          const max=Number(ws446SavedThresholds[type]),valid=Number.isInteger(max)&&max>=1&&max<=100;
+          const root=document.getElementById('ws448Stars'),count=document.getElementById('ws448PointsCount'),hint=document.getElementById('ws446PointHint');
+          field.disabled=!valid;field.max=String(valid?max:1);
+          if(valid&&clamp)field.value=String(Math.max(1,Math.min(max,Math.floor(Number(field.value)||1))));
+          const n=Number(field.value);document.getElementById('ws448Minus').disabled=!valid||n<=1;document.getElementById('ws448Plus').disabled=!valid||n>=max;
+          root.replaceChildren();if(valid)for(let i=1;i<=max;i++){const b=v2Node('button','border rounded-lg p-2 text-center text-sm '+(i<=n?'bg-purple-100 dark:bg-purple-900 border-purple-300 text-purple-700 dark:text-purple-200':'border-slate-200 dark:border-slate-600'),(i<=n?'★ ':'☆ ')+i);b.type='button';b.setAttribute('aria-label','ออก '+i+' แต้ม');b.setAttribute('aria-pressed',String(i===n));b.onclick=()=>{field.value=String(i);ws446PointLimit()};root.append(b);}
+          count.textContent=valid?'จำนวนแต้มที่ออก '+n+' / '+max+' แต้ม':'ยังโหลดเกณฑ์บัตรไม่ได้';hint.textContent=valid?'เลือกได้ 1–'+max+' แต้ม ตามเกณฑ์บัตรที่บันทึกแล้ว • LINE ที่ลงทะเบียนไว้ต้องใช้แต้มเดิม':'กรุณาโหลดเกณฑ์บัตรใหม่ก่อนออกแต้ม';
+        }
+        function ws448Adjust(delta){const f=document.getElementById('v2LinkPoints');if(f.disabled)return;f.value=String(Number(f.value||1)+delta);ws446PointLimit()}
+        function ws446ValidatePoints(){const f=document.getElementById('v2LinkPoints');ws446PointLimit(false);if(f.disabled||!f.checkValidity()||!f.value)throw Error('กรุณาโหลดเกณฑ์บัตรและเลือกจำนวนแต้มที่ถูกต้อง');}
+
         function v2Node(tag,cls,text){const e=document.createElement(tag);e.className=cls||'';if(text!==undefined)e.textContent=text;return e}
         function v2Input(placeholder,val,change){const e=v2Node('input','border rounded-lg p-2 w-full');e.placeholder=placeholder;e.value=val||'';e.oninput=()=>change(e.value);return e}
         function v2CardPreview(type,progress,cfg){const total=Number(cfg.thresholds?.[type]||(type==='game'?15:10));const card=cfg.cards?.[type]||{},wrap=v2Node('div','border rounded-xl p-3 space-y-2');wrap.append(v2Node('h4','font-bold',(cfg.cardTypes||[]).find(x=>x.id===type)?.name||type));const count=Number(progress?.[type]||0);wrap.append(v2Node('p','text-xs',count+' / '+total+' แต้ม — '+(count<total?'ยังไม่ครบ ไม่มีวันหมดอายุ':'พร้อมแลกเมื่อออกสิทธิ์')));const grid=v2Node('div','grid grid-cols-5 gap-2');for(let i=0;i<Math.min(total,100);i++){const cell=v2Node('div','h-12 flex justify-center items-center border rounded-lg overflow-hidden text-lg',i<count?'⭐':'✧');const imgs=card.images||[],src=card.mode==='same'?imgs[0]:card.mode==='cycle'?imgs[i%Math.max(1,imgs.length)]:imgs[i];if(src&&i<count){const img=v2Node('img','h-full w-full object-contain');img.src=src;img.onerror=()=>{img.remove();cell.textContent='⭐'};cell.replaceChildren(img)}grid.append(cell)}wrap.append(grid);return wrap}
@@ -4217,7 +4166,7 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
         function v2AddCardType(){if(!v2Cfg)return;v2EnsureCardTypes();if(v2Cfg.cardTypes.length>=20){showToast('เพิ่มได้สูงสุด 20 ประเภท');return}const id='card_'+crypto.randomUUID().replace(/-/g,'').slice(0,16);v2Cfg.cardTypes.push({id,name:'🪪 บัตรสะสมใหม่'});v2Cfg.thresholds[id]=10;v2Cfg.cards[id]={mode:'same',images:[]};v2RenderAdmin()}
         function v2RenderCardTypes(){v2EnsureCardTypes();const root=document.getElementById('v2CardTypesEditor');if(!root)return;root.replaceChildren();for(const t of v2Cfg.cardTypes){const card=v2Node('div','rounded-xl border bg-white dark:bg-slate-800 p-3 space-y-2');card.append(v2Node('p','text-xs text-slate-500','รหัส: '+t.id));card.append(v2Input('ชื่อประเภทบัตร',t.name,value=>t.name=value));const label=v2Node('label','text-sm block font-bold','สะสมครบกี่แต้มเพื่อแลกรางวัล');const number=v2Node('input','block border rounded-lg p-2 w-full mt-1');number.type='number';number.min='1';number.max='100';number.value=String(v2Cfg.thresholds[t.id]??10);number.oninput=()=>{v2Cfg.thresholds[t.id]=Number(number.value)};label.append(number);card.append(label);if(t.id!=='premium'&&t.id!=='game'){const btn=v2Node('button','text-xs text-amber-700 underline','ซ่อนบัตรใหม่ที่ยังไม่ใช้');btn.onclick=()=>{showToast('เพื่อรักษาแต้มเดิม ระบบยังไม่อนุญาตให้ลบประเภทบัตร กรุณายกเลิกการเชื่อมหมวดแทน')};card.append(btn)}root.append(card)}}
         function v2TypeOptions(includeBoth=false){v2EnsureCardTypes();return [['','ไม่ร่วมสะสม'],...v2Cfg.cardTypes.map(t=>[t.id,t.name]),...(includeBoth?[['both','🎁 รางวัลร่วมทุกประเภท']]:[])]}
-        async function v2LoadAdmin(){try{const out=await centralRequest('/admin/points/v2');v2Cfg=out.config;document.getElementById('v2Enabled').checked=!!v2Cfg.enabled;document.getElementById('v2Delete').checked=v2Cfg.slipAutoDelete!==false;document.getElementById('v2Days').value=v2Cfg.slipRetentionDays||3;document.getElementById('v2ThresholdPremium').value=v2Cfg.thresholds?.premium??10;document.getElementById('v2ThresholdGame').value=v2Cfg.thresholds?.game??15;v2RenderAdmin();const link=document.getElementById('v2LinkCardType');if(link){const before=link.value;link.replaceChildren();for(const t of v2Cfg.cardTypes)link.add(new Option(t.name,t.id));if(v2Cfg.cardTypes.some(t=>t.id===before))link.value=before}v2LoadTickets()}catch(e){showToast('โหลดกติกาบัตรไม่สำเร็จ: '+e.message)}}
+        async function v2LoadAdmin(){ws446SavedThresholds={};ws446PointLimit();try{const out=await centralRequest('/admin/points/v2');v2Cfg=out.config;ws446SavedThresholds={...v2Cfg.thresholds};ws446PointLimit();document.getElementById('v2Enabled').checked=!!v2Cfg.enabled;document.getElementById('v2Delete').checked=v2Cfg.slipAutoDelete!==false;document.getElementById('v2Days').value=v2Cfg.slipRetentionDays||3;document.getElementById('v2ThresholdPremium').value=v2Cfg.thresholds?.premium??10;document.getElementById('v2ThresholdGame').value=v2Cfg.thresholds?.game??15;v2RenderAdmin();const link=document.getElementById('v2LinkCardType');if(link){const before=link.value;link.replaceChildren();for(const t of v2Cfg.cardTypes)link.add(new Option(t.name,t.id));if(v2Cfg.cardTypes.some(t=>t.id===before))link.value=before}ws446PointLimit();v2LoadTickets()}catch(e){showToast('โหลดกติกาบัตรไม่สำเร็จ: '+e.message)}}
         function v2RenderAdmin(){v2EnsureCardTypes();v2RenderCardTypes();const linkSelect=document.getElementById('v2LinkCardType');if(linkSelect){const chosen=linkSelect.value;linkSelect.replaceChildren();v2Cfg.cardTypes.forEach(t=>linkSelect.add(new Option(t.name,t.id)));if(v2Cfg.cardTypes.some(t=>t.id===chosen))linkSelect.value=chosen;}const tp=document.getElementById('v2ThresholdInfoPremium'),tg=document.getElementById('v2ThresholdInfoGame');if(tp)tp.textContent=v2Cfg.thresholds?.premium??10;if(tg)tg.textContent=v2Cfg.thresholds?.game??15;const cards=document.getElementById('v2CardSettings'),groups=document.getElementById('v2RewardGroups');cards.replaceChildren();groups.replaceChildren();for(const {id:t,name:cardName} of v2Cfg.cardTypes){const c=v2Cfg.cards[t]||{mode:'same',images:[]};const box=v2Node('div','border rounded-lg p-3 space-y-2');box.append(v2Node('b','',cardName+' ('+(v2Cfg.thresholds?.[t]??10)+' ช่อง)'));const sel=v2Node('select','border p-2 w-full rounded-lg');[['same','รูปเดียวซ้ำ'],['cycle','รูปคละวนซ้ำ'],['custom','กำหนดรายช่อง (คั่นด้วยขึ้นบรรทัดใหม่)']].forEach(([value,name])=>{const opt=new Option(name,value);sel.add(opt)});sel.value=c.mode;sel.onchange=()=>c.mode=sel.value;box.append(sel);const area=v2Node('textarea','border rounded-lg p-2 w-full');area.rows=3;area.placeholder='URL รูป HTTPS บรรทัดละรูป';area.value=(c.images||[]).join('\n');area.oninput=()=>c.images=area.value.split('\n').map(x=>x.trim()).filter(Boolean);box.append(area);cards.append(box);v2Cfg.cards[t]=c}
         {const root=document.getElementById('v2CategoryCardMap');root.replaceChildren();v2Cfg.categoryCardMap ||= {'แอพพรีเมี่ยม':'premium','เติมเหรียญนิยาย':'premium','เติมเกม':'game'};v2Cfg.categoryEarnPoints ||= {};v2Cfg.categoryDescriptions ||= {};
         root.className='border rounded-xl p-4 space-y-3 bg-white dark:bg-slate-800';
@@ -4229,11 +4178,11 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
         catSelect.onchange=refresh;refresh();}
         v2Cfg.rewardGroups.forEach((g,i)=>{const box=v2Node('div','border-2 border-purple-100 dark:border-slate-700 rounded-xl p-4 space-y-3');box.append(v2Node('p','text-xs font-bold text-purple-600',g.type==='both'?'🎁 ชุดรางวัลร่วมทุกบัตร':((v2Cfg.cardTypes||[]).find(x=>x.id===g.type)?.name||g.type)+' — สะสมครบ '+(v2Cfg.thresholds?.[g.type]??10)+' แต้ม'));box.append(v2Input('ชื่อชุดรางวัล',g.name,v=>g.name=v));const sel=v2Node('select','border rounded-lg p-2 w-full');v2TypeOptions(true).filter(x=>x[0]).forEach(([value,label])=>sel.add(new Option(label,value)));sel.value=g.type;sel.onchange=()=>g.type=sel.value;box.append(sel);const options=v2Node('textarea','border rounded-lg p-2 w-full');options.rows=4;options.placeholder='รางวัลหนึ่งอย่างต่อบรรทัด';options.value=g.options.join('\n');options.oninput=()=>g.options=options.value.split('\n').map(x=>x.trim()).filter(Boolean);box.append(options);const active=v2Node('input');active.type='checkbox';active.checked=g.active;active.onchange=()=>g.active=active.checked;box.append(v2Node('span','text-xs','เปิดใช้ '),active);const del=v2Node('button','text-rose-600 ml-4','ลบชุดนี้');del.onclick=()=>{v2Cfg.rewardGroups.splice(i,1);v2RenderAdmin()};box.append(del);groups.append(box)})}
         function v2AddGroup(){if(!v2Cfg)return;v2Cfg.rewardGroups.push({id:'grp_'+crypto.randomUUID().replaceAll('-',''),type:'premium',name:'ชุดรางวัลใหม่',options:['รางวัลใหม่'],active:false});v2RenderAdmin()}
-        async function v2Save(){try{v2Cfg.enabled=document.getElementById('v2Enabled').checked;v2Cfg.slipAutoDelete=document.getElementById('v2Delete').checked;v2Cfg.slipRetentionDays=Number(document.getElementById('v2Days').value);const premium=Number(document.getElementById('v2ThresholdPremium').value),game=Number(document.getElementById('v2ThresholdGame').value);if(!Number.isInteger(premium)||premium<1||premium>100||!Number.isInteger(game)||game<1||game>100)throw Error('แต้มที่ต้องครบต้องเป็นจำนวนเต็ม 1–100');v2EnsureCardTypes();v2Cfg.thresholds={...v2Cfg.thresholds,premium,game};if(v2Cfg.cardTypes.some(t=>!t.name.trim()||!Number.isInteger(Number(v2Cfg.thresholds[t.id]))||Number(v2Cfg.thresholds[t.id])<1||Number(v2Cfg.thresholds[t.id])>100))throw Error('ชื่อบัตรและเกณฑ์แต้มต้องถูกต้อง');const saved=await centralRequest('/admin/points/v2','PUT',{config:v2Cfg});v2Cfg=saved.config||v2Cfg;v2RenderAdmin();showToast('บันทึกเกณฑ์สะสมแต้มและกติกาบัตรสำเร็จ')}catch(e){showToast('บันทึกไม่สำเร็จ: '+e.message)}}
+        async function v2Save(){try{v2Cfg.enabled=document.getElementById('v2Enabled').checked;v2Cfg.slipAutoDelete=document.getElementById('v2Delete').checked;v2Cfg.slipRetentionDays=Number(document.getElementById('v2Days').value);const premium=Number(document.getElementById('v2ThresholdPremium').value),game=Number(document.getElementById('v2ThresholdGame').value);if(!Number.isInteger(premium)||premium<1||premium>100||!Number.isInteger(game)||game<1||game>100)throw Error('แต้มที่ต้องครบต้องเป็นจำนวนเต็ม 1–100');v2EnsureCardTypes();v2Cfg.thresholds={...v2Cfg.thresholds,premium,game};if(v2Cfg.cardTypes.some(t=>!t.name.trim()||!Number.isInteger(Number(v2Cfg.thresholds[t.id]))||Number(v2Cfg.thresholds[t.id])<1||Number(v2Cfg.thresholds[t.id])>100))throw Error('ชื่อบัตรและเกณฑ์แต้มต้องถูกต้อง');const saved=await centralRequest('/admin/points/v2','PUT',{config:v2Cfg});v2Cfg=saved.config||v2Cfg;ws446SavedThresholds={...v2Cfg.thresholds};ws446PointLimit();v2RenderAdmin();ws446PointLimit();showToast('บันทึกเกณฑ์สะสมแต้มและกติกาบัตรสำเร็จ')}catch(e){showToast('บันทึกไม่สำเร็จ: '+e.message)}}
         function v2OrderChannelChanged(){const channel=document.getElementById('v2OrderChannel')?.value||'WEB';const line=channel==='LINE';document.getElementById('v2LineRegistration')?.classList.toggle('hidden',!line);const hint=document.getElementById('v2ChannelHelp');if(hint)hint.textContent=line?'LINE: ใช้เลข LINE- จากรายการออเดอร์ที่ส่งสินค้าแล้วได้ทันที; ส่วนที่ลงทะเบียนด้านล่างใช้เฉพาะรายการขายในแชทที่ไม่มีในระบบ':'เว็บไซต์: ใช้ออเดอร์จริงในระบบ โดยต้องมีสถานะ READY_FOR_DELIVERY หรือ COMPLETED; ไม่ต้องตรวจไฟล์รูปสลิปอีกครั้ง';}
         async function v2SaveSlipPolicy(){try{const out=await centralRequest('/admin/points/v2');const config=out.config;config.slipAutoDelete=!!document.getElementById('v2Delete').checked;config.slipRetentionDays=Number(document.getElementById('v2Days').value);if(!Number.isInteger(config.slipRetentionDays)||config.slipRetentionDays<1||config.slipRetentionDays>365)throw Error('จำนวนวันต้องอยู่ในช่วง 1–365');await centralRequest('/admin/points/v2','PUT',{config});showToast('บันทึกนโยบายสลิปสำเร็จ');}catch(e){showToast('บันทึกนโยบายสลิปไม่สำเร็จ: '+e.message)}}
-        async function v2RegisterLineOrder(){try{const orderId=document.getElementById('v2OrderId').value.trim(),cardType=document.getElementById('v2LinkCardType').value,points=Number(document.getElementById('v2LinkPoints').value);if(!/^LINE-[0-9]{8}-[0-9]{6}$/.test(orderId))throw Error('กรอกเลข LINE-YYYYMMDD-XXXXXX สำหรับรายการขายผ่านแชทที่ยังไม่มีในระบบ');if(document.getElementById('v2OrderChannel').value!=='LINE')throw Error('กรุณาเลือกช่องทาง LINE ก่อน');if(!confirm('ตรวจยอดชำระและส่งรหัสแล้วจริงสำหรับ '+orderId+' ? การลงทะเบียนเลขเดิมซ้ำจะทำไม่ได้'))return;const r=await centralRequest('/admin/points/v2/line-orders','POST',{orderId,cardType,points,confirmPaid:document.getElementById('v2LinePaid').checked,confirmDelivered:document.getElementById('v2LineDelivered').checked});showToast('บันทึกออเดอร์ LINE สำเร็จแล้ว สามารถกดสร้างลิงก์ได้');document.getElementById('v2LinePaid').checked=false;document.getElementById('v2LineDelivered').checked=false}catch(e){showToast('บันทึก LINE ไม่สำเร็จ: '+e.message)}}
-        async function v2IssueLink(){try{const out=await centralRequest('/admin/points/v2/links','POST',{orderId:document.getElementById('v2OrderId').value.trim(),source:document.getElementById('v2OrderChannel').value,cardType:document.getElementById('v2LinkCardType').value,points:Number(document.getElementById('v2LinkPoints').value)});document.getElementById('v2IssuedCode').value='รหัสรับแต้ม: '+out.claimCode+'\nใช้ได้ภายใน 24 ชั่วโมง / ครั้งเดียว\nหมดอายุ: '+new Date(out.expiresAt).toLocaleString('th-TH')+'\nให้ลูกค้าใส่รหัสใน '+(out.kind==='member'?'โปรไฟล์สมาชิก':'หน้าบัตรสะสม (ไม่สมัคร)');showToast('สร้างรหัส 20 ตัวอักษรสำเร็จ; จะแจกแต้มได้หลังยืนยันชำระเงินและส่งสินค้า')}catch(e){showToast(e.message)}}
+        async function v2RegisterLineOrder(){try{ws446ValidatePoints();const orderId=document.getElementById('v2OrderId').value.trim(),cardType=document.getElementById('v2LinkCardType').value,points=Number(document.getElementById('v2LinkPoints').value);if(!/^LINE-[0-9]{8}-[0-9]{6}$/.test(orderId))throw Error('กรอกเลข LINE-YYYYMMDD-XXXXXX สำหรับรายการขายผ่านแชทที่ยังไม่มีในระบบ');if(document.getElementById('v2OrderChannel').value!=='LINE')throw Error('กรุณาเลือกช่องทาง LINE ก่อน');if(!confirm('ตรวจยอดชำระและส่งรหัสแล้วจริงสำหรับ '+orderId+' ? การลงทะเบียนเลขเดิมซ้ำจะทำไม่ได้'))return;const r=await centralRequest('/admin/points/v2/line-orders','POST',{orderId,cardType,points,confirmPaid:document.getElementById('v2LinePaid').checked,confirmDelivered:document.getElementById('v2LineDelivered').checked});showToast('บันทึกออเดอร์ LINE สำเร็จแล้ว สามารถกดสร้างลิงก์ได้');document.getElementById('v2LinePaid').checked=false;document.getElementById('v2LineDelivered').checked=false}catch(e){showToast('บันทึก LINE ไม่สำเร็จ: '+e.message)}}
+        async function v2IssueLink(){try{ws446ValidatePoints();const out=await centralRequest('/admin/points/v2/links','POST',{orderId:document.getElementById('v2OrderId').value.trim(),source:document.getElementById('v2OrderChannel').value,cardType:document.getElementById('v2LinkCardType').value,points:Number(document.getElementById('v2LinkPoints').value)});document.getElementById('v2IssuedCode').value='รหัสรับแต้ม: '+out.claimCode+'\nใช้ได้ภายใน 24 ชั่วโมง / ครั้งเดียว\nหมดอายุ: '+new Date(out.expiresAt).toLocaleString('th-TH')+'\nให้ลูกค้าใส่รหัสใน '+(out.kind==='member'?'โปรไฟล์สมาชิก':'หน้าบัตรสะสม (ไม่สมัคร)');showToast('สร้างรหัส 20 ตัวอักษรสำเร็จ; จะแจกแต้มได้หลังยืนยันชำระเงินและส่งสินค้า')}catch(e){showToast(e.message)}}
         async function v2LoadTickets(){try{const out=await centralRequest('/admin/points/v2/tickets');const root=document.getElementById('v2AdminTickets');root.replaceChildren();(out.tickets||[]).forEach(t=>{const row=v2Node('div','border p-2 rounded-lg flex flex-wrap gap-2',t.owner_id+' · '+t.reward_name);const btn=v2Node('button','bg-emerald-600 text-white px-2 rounded-lg','จัดส่งแล้ว');btn.onclick=async()=>{try{await centralRequest('/admin/points/v2/tickets','PATCH',{id:t.id});v2LoadTickets()}catch(e){showToast(e.message)}};row.append(btn);root.append(row)});if(!out.tickets?.length)root.textContent='ไม่มีคำขอค้าง'}catch(e){showToast(e.message)}}
         function v2RenderMember(data,target,ticketTarget,guest){const main=document.getElementById(target);main.replaceChildren();const types=data.config.cardTypes||[{id:'premium',name:'⭐ แอพพรีเมี่ยม'},{id:'game',name:'🎮 เติมเกม'}];const chooser=v2Node('div','flex flex-wrap gap-2 mb-3');const body=v2Node('div','space-y-3');main.append(chooser,body);const showCard=(type)=>{body.replaceChildren();body.append(v2CardPreview(type,data.progress,data.config));const reward=v2Node('div','p-3 border rounded-xl bg-purple-50 dark:bg-slate-900 space-y-1');reward.append(v2Node('p','font-bold text-sm','🎁 ของรางวัลเมื่อสะสมครบ '+(data.config.thresholds?.[type]??10)+' แต้ม (เลือกแลก 1 อย่าง)'));const rewardGroups=(data.config.rewardGroups||[]).filter(g=>g.active&&(g.type===type||g.type==='both'));rewardGroups.forEach(g=>{reward.append(v2Node('p','text-xs font-bold',g.name));(g.options||[]).forEach(opt=>reward.append(v2Node('p','text-xs','• '+opt)))});if(!rewardGroups.length)reward.append(v2Node('p','text-xs','ยังไม่มีรางวัลที่เปิดใช้สำหรับบัตรนี้'));body.append(reward)};types.forEach((c,i)=>{const btn=v2Node('button','px-3 py-2 rounded-xl border text-xs font-bold bg-violet-50 dark:bg-slate-800',c.name||c.id);btn.onclick=()=>{[...chooser.children].forEach(b=>b.classList.remove('ring-2','ring-violet-500'));btn.classList.add('ring-2','ring-violet-500');showCard(c.id)};chooser.append(btn)});if(chooser.firstChild)chooser.firstChild.click();const out=document.getElementById(ticketTarget);out.replaceChildren();(data.tickets||[]).forEach(t=>{const card=v2Node('div','p-2 border rounded-lg space-y-1');card.append(v2Node('div','font-bold text-sm',(data.config.cardTypes||[]).find(x=>x.id===t.type)?.name||t.type));card.append(v2Node('p','text-xs','สถานะ: '+t.status+' · หมดอายุ: '+new Date(t.expires_at).toLocaleDateString('th-TH')));if(t.status==='AVAILABLE'&&new Date(t.expires_at)>new Date()){const select=v2Node('select','border p-2 rounded-lg w-full');const choices=[];data.config.rewardGroups.filter(g=>g.active&&(g.type===t.type||g.type==='both')).forEach(g=>g.options.forEach(opt=>{choices.push({groupId:g.id,name:opt});select.add(new Option(g.name+' — '+opt,String(choices.length-1)))}));const btn=v2Node('button','bg-purple-600 text-white rounded-lg p-2 mt-2','ยืนยันเลือก 1 รางวัล');btn.disabled=!choices.length;btn.onclick=async()=>{if(!confirm('ใช้สิทธิ์นี้เพื่อแลก '+choices[Number(select.value)]?.name+'?'))return;try{const ch=choices[Number(select.value)];await centralRequest('/points/v2/redeem','POST',{ticketId:t.id,groupId:ch.groupId,choice:ch.name,...(guest?{cardId:document.getElementById('v2GuestCard').value.trim(),secret:document.getElementById('v2GuestSecret').value.trim()}: {})},undefined,guest?undefined:customerSessionToken());showToast('ส่งคำขอแลกแล้ว');guest?v2GuestLoad():v2LoadMember()}catch(e){showToast(e.message)}};card.append(select,btn)}out.append(card)});if(!data.tickets?.length)out.textContent='ยังไม่มีสิทธิ์แลกรางวัล'}
         async function v2LoadMember(){try{const r=await centralRequest('/points/v2/me','GET',undefined,undefined,customerSessionToken());v2RenderMember(r,'v2MemberCards','v2MemberTickets',false)}catch(e){document.getElementById('v2MemberCards').textContent='โหลดแต้มสะสมไม่สำเร็จ: '+e.message+' (ตรวจ Worker logs และโครงสร้าง D1)'}}
@@ -4322,7 +4271,7 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
             if(tabName === 'analytics') ws429LoadAnalytics();
             if(tabName === 'faq') ws431FaqLoadAdmin();
             if (tabName === 'dashboard-orders') { renderAdminOrdersTable(); refreshCentralOrders(); centralRequest('/admin/points/v2').then(r=>{document.getElementById('v2Delete').checked=r.config.slipAutoDelete!==false;document.getElementById('v2Days').value=r.config.slipRetentionDays||3}).catch(()=>{}); }
-            else if (tabName === 'products') renderAdminProductsTree();
+            else if (tabName === 'products') {renderAdminProductsTree();ws446LoadTermsEditor();}
             else if (tabName === 'promotions') renderPromotionAdmin();
             else if (tabName === 'points') v2LoadAdmin();
             else if (tabName === 'feedbacks') { renderAdminFeedbacks(); refreshAdminReviews(); v2LoadTickets(); }
@@ -4637,7 +4586,8 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
             renderAdminOrderCustomerRequirements(ord);
 
             const catSel = document.getElementById('adminEditTemplateCatSelect');
-            catSel.innerHTML = appState.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            catSel.replaceChildren(...appState.categories.map(c=>new Option(c.name,String(c.id))));
+            ws449InitPicker(catSel.id);
             handleAdminEditCatChange();
 
             document.getElementById('adminOrderEditModal').classList.remove('hidden');
@@ -4648,7 +4598,8 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
             const catId = document.getElementById('adminEditTemplateCatSelect').value;
             const appSel = document.getElementById('adminEditTemplateAppSelect');
             const apps = appState.apps.filter(a => a.categoryId === catId);
-            appSel.innerHTML = apps.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+            appSel.replaceChildren(...apps.map(a=>new Option(a.name,String(a.id))));
+            ws449InitPicker(appSel.id);
         }
 
         function applyTemplateToEditArea() {
@@ -4919,9 +4870,8 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
         function openAddAppModal() {
             currentEditingAppId = null;
             const sel = document.getElementById('appCategorySelect');
-            sel.innerHTML = appState.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            sel.replaceChildren(new Option('เลือกหมวดหมู่',''));for(const c of appState.categories)sel.add(new Option(c.name,String(c.id)));ws449InitPicker(sel.id);
             document.getElementById('appNameInput').value = '';
-            document.getElementById('appOsTypeSelect').value = 'ALL';
             document.getElementById('appIconUrlInput').value = '';
             document.getElementById('appDescInput').value = '';
             document.getElementById('modalApp').classList.remove('hidden');
@@ -4932,9 +4882,8 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
 
             currentEditingAppId = id;
             const sel = document.getElementById('appCategorySelect');
-            sel.innerHTML = appState.categories.map(c => `<option value="${c.id}" ${c.id === app.categoryId ? 'selected' : ''}>${c.name}</option>`).join('');
+            sel.replaceChildren(new Option('เลือกหมวดหมู่',''));for(const c of appState.categories)sel.add(new Option(c.name,String(c.id)));sel.value=String(app.categoryId);ws449InitPicker(sel.id);
             document.getElementById('appNameInput').value = app.name || '';
-            document.getElementById('appOsTypeSelect').value = app.osType || 'ALL';
             document.getElementById('appIconUrlInput').value = app.iconUrl || '';
             document.getElementById('appDescInput').value = app.description || '';
             document.getElementById('modalApp').classList.remove('hidden');
@@ -4943,7 +4892,7 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
         async function saveAppModal() {
             const catId=document.getElementById('appCategorySelect').value;
             const name=document.getElementById('appNameInput').value.trim();
-            const osType=document.getElementById('appOsTypeSelect').value;
+            const osType=appState.apps.find(a=>a.id===currentEditingAppId)?.osType||'ALL';
             const iconUrl=document.getElementById('appIconUrlInput').value.trim();
             const desc=document.getElementById('appDescInput').value.trim();
             if(!name)return alert('กรุณาระบุชื่อแอป');
@@ -5151,6 +5100,7 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
             ).join('');
             select.value = apps.some(a => String(a.id) === String(selectedAppId)) ? String(selectedAppId) : '';
             if (!apps.length) select.innerHTML = '<option value="">ยังไม่มีแอปที่ใช้งานได้ — เพิ่มแอปก่อน</option>';
+            ws449InitPicker(select.id);
         }
         function openAddPackageModal() {
             currentEditingPkgId = null;
@@ -5537,7 +5487,8 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
         // Form Templates Admin
         function populateFormTemplateCategorySelect() {
             const catSel = document.getElementById('formTemplateCategorySelect');
-            catSel.innerHTML = appState.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            catSel.replaceChildren(...appState.categories.map(c=>new Option(c.name,String(c.id))));
+            ws449InitPicker(catSel.id);
             handleFormTemplateCategoryChange();
             document.getElementById('adminLineOrderFormTemplate').value = appState.formTemplates.lineOrderTemplate || '';
             populateCustomerFormTemplateAdmin();
@@ -5546,7 +5497,8 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
             const catId = document.getElementById('formTemplateCategorySelect').value;
             const appSel = document.getElementById('formTemplateAppSelect');
             const apps = appState.apps.filter(a => a.categoryId === catId);
-            appSel.innerHTML = apps.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+            appSel.replaceChildren(...apps.map(a=>new Option(a.name,String(a.id))));
+            ws449InitPicker(appSel.id);
             handleFormTemplateAppChange();
         }
         function handleFormTemplateAppChange() {
@@ -5738,8 +5690,39 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
         }
 
         // Store Settings Admin
+        let ws446ContactDraft=[],ws447Editing=null;
+        const ws447Platforms=['LINE','X','Facebook','Instagram','TikTok','Telegram','Discord','WhatsApp','YouTube','อีเมล','อื่นๆ'];
+        function ws447ContactLabel(p){return ({LINE:'LINE Official Account',X:'Twitter / X',Facebook:'Facebook Page'})[p]||p;}
+        function ws447ContactIcon(p){const icons={LINE:'fa-brands fa-line text-emerald-500',X:'fa-brands fa-x-twitter',Facebook:'fa-brands fa-facebook text-blue-600',Instagram:'fa-brands fa-instagram text-pink-600',TikTok:'fa-brands fa-tiktok',Telegram:'fa-brands fa-telegram text-sky-500',Discord:'fa-brands fa-discord text-indigo-500',WhatsApp:'fa-brands fa-whatsapp text-green-500',YouTube:'fa-brands fa-youtube text-red-600','อีเมล':'fa-solid fa-envelope text-purple-600'};return v2Node('i',(icons[p]||'fa-solid fa-link text-purple-600')+' text-xl shrink-0');}
+        function ws447Contacts(s){
+            const extra=Array.isArray(s.extraContacts)?s.extraContacts:[];
+            const legacy=[{platform:'LINE',name:s.lineId||'',url:s.lineUrl||'',enabled:s.lineEnabled!==false},{platform:'X',name:'',url:s.twitterUrl||'',enabled:s.twitterEnabled!==false},{platform:'Facebook',name:'',url:s.facebookUrl||'',enabled:s.facebookEnabled!==false}];
+            return (s.contactListVersion===1?extra:[...legacy.filter(c=>c.name.trim()||c.url.trim()),...extra]).map(c=>({platform:String(c.platform||'อื่นๆ'),name:String(c.name||''),url:String(c.url||''),enabled:c.enabled===true}));
+        }
+        function ws447ContactValid(c){return (c.name.trim()||c.url.trim())&&c.name.length<=120&&c.url.length<=1000&&(!c.url.trim()||ws446ContactUrl(c.url.trim()));}
+        function ws446RenderContacts(){
+            const root=document.getElementById('ws446Contacts');root.replaceChildren();
+            ws446ContactDraft.forEach(c=>{
+                const row=v2Node('div','border border-purple-200 dark:border-slate-700 rounded-2xl p-3 space-y-3');
+                const head=v2Node('div','flex items-center gap-2 flex-wrap');head.append(ws447ContactIcon(c.platform),v2Node('strong','flex-1 text-sm',ws447ContactLabel(c.platform)));
+                const toggle=v2Node('input');toggle.type='checkbox';toggle.checked=c.enabled;toggle.onchange=()=>c.enabled=toggle.checked;const label=v2Node('label','flex gap-2 items-center text-sm','เปิด');label.prepend(toggle);head.append(label);row.append(head);
+                if(ws447Editing===c){
+                    const sel=v2Node('select','w-full border rounded-xl p-2 dark:bg-slate-900');ws447Platforms.forEach(x=>sel.add(new Option(ws447ContactLabel(x),x)));sel.value=c.platform;sel.onchange=()=>c.platform=sel.value;
+                    const name=v2Input('ระบุชื่อหรือเว้นว่างได้',c.name,v=>c.name=v);name.maxLength=120;name.classList.add('dark:bg-slate-900');
+                    const url=v2Input('https://...',c.url,v=>c.url=v);url.maxLength=1000;url.classList.add('dark:bg-slate-900');
+                    row.append(v2Node('label','block text-xs','เลือกแอป / ช่องทาง'),sel,v2Node('label','block text-xs','ชื่อ / ID / ชื่อบัญชี (ไม่บังคับ)'),name,v2Node('label','block text-xs','ลิงก์ช่องทางติดต่อ (ไม่บังคับหากมีชื่อ / ID)'),url);
+                    const ok=v2Node('button','bg-purple-600 text-white rounded-xl px-3 py-2 text-sm font-bold w-full','ตกลง');ok.type='button';ok.onclick=()=>{if(!ws447ContactValid(c))return showToast('กรุณาระบุชื่อหรือ URL ที่ถูกต้องอย่างน้อยหนึ่งช่อง');ws447Editing=null;ws446RenderContacts()};row.append(ok);
+                }else{if(c.name)row.append(v2Node('p','bg-slate-50 dark:bg-slate-900 rounded-xl p-2 text-sm break-all',c.name));if(c.url)row.append(v2Node('p','bg-slate-50 dark:bg-slate-900 rounded-xl p-2 text-sm break-all',c.url));}
+                const actions=v2Node('div','flex justify-end gap-2');const edit=v2Node('button','border border-purple-300 text-purple-600 rounded-xl px-3 py-2 text-xs font-bold','✎ แก้ไข');edit.type='button';edit.onclick=()=>{ws447Editing=c;ws446RenderContacts()};
+                const del=v2Node('button','border border-red-200 text-red-600 rounded-xl px-3 py-2 text-xs font-bold','ลบ');del.type='button';del.onclick=()=>{if(!confirm('ลบช่องทาง '+ws447ContactLabel(c.platform)+'? จะมีผลเมื่อบันทึกการตั้งค่า'))return;ws446ContactDraft=ws446ContactDraft.filter(x=>x!==c);if(ws447Editing===c)ws447Editing=null;ws446RenderContacts()};actions.append(edit,del);row.append(actions);root.append(row);
+            });
+        }
+        function ws446AddContact(){if(ws446ContactDraft.length>=23)return showToast('เพิ่มได้สูงสุด 23 ช่องทางรวมช่องทางเดิม');const c={platform:'Instagram',name:'',url:'',enabled:true};ws446ContactDraft.push(c);ws447Editing=c;ws446RenderContacts()}
+        function ws447LegacyContactFields(list){const pick=p=>list.find(c=>c.platform===p&&c.enabled)||list.find(c=>c.platform===p)||{};const l=pick('LINE'),x=pick('X'),f=pick('Facebook');return {lineId:l.name||'',lineUrl:l.url||'',lineEnabled:l.enabled===true,twitterUrl:x.url||'',twitterEnabled:x.enabled===true,facebookUrl:f.url||'',facebookEnabled:f.enabled===true};}
+        function ws446ContactUrl(raw){try{const u=new URL(raw);return u.protocol==='https:'||u.protocol==='http:'?u.href:''}catch{return ''}}
         function loadStoreSettingsForm() {
             const s = appState.settings || defaultState.settings;
+            ws446ContactDraft=ws447Contacts(s);ws447Editing=null;ws446RenderContacts();
             document.getElementById('adminInputShopName').value = s.shopName || '';
             const emailHours=s.emailDeliveryHours || {};
             document.getElementById('adminEmailHoursEnabled').checked = emailHours.enabled === true;
@@ -5749,13 +5732,6 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
             document.getElementById('adminAutoScheduleEnableToggle').checked = !!s.autoSchedule;
             document.getElementById('adminScheduleStartTime').value = s.startTime || '10:30';
             document.getElementById('adminScheduleEndTime').value = s.endTime || '00:30';
-            document.getElementById('adminInputLineId').value = s.lineId || '';
-            document.getElementById('adminInputLineUrl').value = s.lineUrl || '';
-            document.getElementById('adminLineEnableToggle').checked = s.lineEnabled !== false;
-            document.getElementById('adminInputTwitter').value = s.twitterUrl || '';
-            document.getElementById('adminTwitterEnableToggle').checked = s.twitterEnabled !== false;
-            document.getElementById('adminInputFacebook').value = s.facebookUrl || '';
-            document.getElementById('adminFacebookEnableToggle').checked = s.facebookEnabled !== false;
             document.getElementById('adminInputHeroTitle').value = s.heroTitle || '';
             document.getElementById('adminInputHeroDesc').value = s.heroDesc || '';
             document.getElementById('adminInputBannerImg').value = normalizeBannerImageUrl(s.heroBannerImg || 'https://cdn.imagetourls.com/uploads/tyImg/ftya2W3c.jpg');
@@ -5768,23 +5744,21 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
         }
 
         async function saveAllMergedSettings() {
+            if(ws446ContactDraft.some(c=>!ws447ContactValid(c))){showToast('กรุณาระบุชื่อหรือ URL ช่องทางติดต่อให้ถูกต้อง');return;}
+
             const previous = JSON.parse(JSON.stringify(appState.settings || {}));
 
             appState.settings = {
                 ...previous,
+                contactListVersion:1,
+                extraContacts:ws446ContactDraft.map(c=>({...c,name:c.name.trim(),url:c.url.trim()})),
+                ...ws447LegacyContactFields(ws446ContactDraft.map(c=>({...c,name:c.name.trim(),url:c.url.trim()}))),
                 shopName: document.getElementById('adminInputShopName').value.trim() || 'WANDERER SHOP',
                 emailDeliveryHours: {enabled:document.getElementById('adminEmailHoursEnabled').checked, start:document.getElementById('adminEmailHoursStart').value || '10:00', end:document.getElementById('adminEmailHoursEnd').value || '00:00'},
                 manualStatus: document.getElementById('adminManualStatusSelect').value,
                 autoSchedule: document.getElementById('adminAutoScheduleEnableToggle').checked,
                 startTime: document.getElementById('adminScheduleStartTime').value || '00:00',
                 endTime: document.getElementById('adminScheduleEndTime').value || '23:59',
-                lineId: document.getElementById('adminInputLineId').value.trim(),
-                lineUrl: document.getElementById('adminInputLineUrl').value.trim(),
-                lineEnabled: document.getElementById('adminLineEnableToggle').checked,
-                twitterUrl: document.getElementById('adminInputTwitter').value.trim(),
-                twitterEnabled: document.getElementById('adminTwitterEnableToggle').checked,
-                facebookUrl: document.getElementById('adminInputFacebook').value.trim(),
-                facebookEnabled: document.getElementById('adminFacebookEnableToggle').checked,
                 heroTitle: document.getElementById('adminInputHeroTitle').value,
                 heroDesc: document.getElementById('adminInputHeroDesc').value,
                 heroBannerImg: normalizeBannerImageUrl(document.getElementById('adminInputBannerImg').value.trim()),
@@ -6653,14 +6627,14 @@ if (!sessionStorage.getItem('wanderer_admin_session')) {
         setInterval(() => { if (appState.isAdminLoggedIn) renderVisitorCount(); }, 15000);
 
         // Website-wide appearance editor
-        const websiteThemeDefaults={pageBg:'#f8f7ff',textColor:'#334155',headingColor:'#6d28d9',buttonColor:'#7c3aed',cardBg:'#ffffff',cardBorder:'#e9d5ff',fontFamily:'system',fontSize:'100'};
+        const websiteThemeDefaults={pageBg:'#f8f7ff',textColor:'#334155',headingColor:'#6d28d9',buttonColor:'#7c3aed',cardBg:'#ffffff',cardBorder:'#e9d5ff',termsBorder:'#c4b5fd',termsText:'#334155',termsBg:'#ffffff',logoColor:'#6d28d9',groupColor:'#2563eb',fontFamily:'system',fontSize:'100'};
         function getWebsiteTheme(){ return {...websiteThemeDefaults,...(appState.settings?.websiteTheme||{})}; }
-        function applyWebsiteTheme(){ const t=getWebsiteTheme(), root=document.documentElement; root.style.setProperty('--ws-page-bg',t.pageBg);root.style.setProperty('--ws-text',t.textColor);root.style.setProperty('--ws-heading',t.headingColor);root.style.setProperty('--ws-button',t.buttonColor);root.style.setProperty('--ws-card-bg',t.cardBg);root.style.setProperty('--ws-card-border',t.cardBorder);const fonts={system:'system-ui,sans-serif',prompt:'Prompt, system-ui, sans-serif',sarabun:'Sarabun, system-ui, sans-serif',sans:'Arial, sans-serif'};root.style.setProperty('--ws-font',fonts[t.fontFamily]||fonts.system);root.style.fontSize=Math.max(85,Math.min(125,Number(t.fontSize)||100))+'%'; }
-        function loadWebsiteThemeForm(){ const t=getWebsiteTheme(); const map={themePageBg:'pageBg',themeTextColor:'textColor',themeHeadingColor:'headingColor',themeButtonColor:'buttonColor',themeCardBg:'cardBg',themeCardBorder:'cardBorder',themeFontFamily:'fontFamily',themeFontSize:'fontSize'};Object.entries(map).forEach(([id,k])=>{const e=document.getElementById(id);if(e)e.value=t[k]||websiteThemeDefaults[k];}); enableWebsiteThemeEdit(false); updateWebsiteThemeSample(); }
+        function applyWebsiteTheme(){ const t=getWebsiteTheme(), root=document.documentElement; root.style.setProperty('--ws-page-bg',t.pageBg);root.style.setProperty('--ws-text',t.textColor);root.style.setProperty('--ws-heading',t.headingColor);root.style.setProperty('--ws-button',t.buttonColor);root.style.setProperty('--ws-card-bg',t.cardBg);root.style.setProperty('--ws-card-border',t.cardBorder);root.style.setProperty('--ws-terms-border',/^#[0-9a-f]{6}$/i.test(t.termsBorder)?t.termsBorder:websiteThemeDefaults.termsBorder);for(const [key,css] of Object.entries({termsText:'--ws-terms-text',termsBg:'--ws-terms-bg',logoColor:'--ws-logo-color',groupColor:'--ws-group-color'})){const value=t[key];root.style.setProperty(css,/^#[0-9a-f]{6}$/i.test(value)?value:websiteThemeDefaults[key]);}const fonts={system:'system-ui,sans-serif',prompt:'Prompt, system-ui, sans-serif',sarabun:'Sarabun, system-ui, sans-serif',sans:'Arial, sans-serif'};root.style.setProperty('--ws-font',fonts[t.fontFamily]||fonts.system);root.style.fontSize=Math.max(85,Math.min(125,Number(t.fontSize)||100))+'%'; }
+        function loadWebsiteThemeForm(){ const t=getWebsiteTheme(); const map={themePageBg:'pageBg',themeTextColor:'textColor',themeHeadingColor:'headingColor',themeButtonColor:'buttonColor',themeCardBg:'cardBg',themeCardBorder:'cardBorder',themeTermsBorder:'termsBorder',themeTermsText:'termsText',themeTermsBg:'termsBg',themeLogoColor:'logoColor',themeGroupColor:'groupColor',themeFontFamily:'fontFamily',themeFontSize:'fontSize'};Object.entries(map).forEach(([id,k])=>{const e=document.getElementById(id);if(e)e.value=t[k]||websiteThemeDefaults[k];}); enableWebsiteThemeEdit(false); updateWebsiteThemeSample(); }
         function enableWebsiteThemeEdit(on){ document.querySelectorAll('#adminTab-website-theme .theme-edit-control').forEach(e=>e.disabled=!on);const st=document.getElementById('websiteThemeStatus');if(st)st.textContent=on?'โหมดแก้ไข — ปรับค่าแล้วกด “บันทึก”':'โหมดดูอย่างเดียว — กด “แก้ไขสี” เพื่อเปลี่ยนค่า'; }
-        function updateWebsiteThemeSample(){const size=document.getElementById('themeFontSize');const display=document.getElementById('themeFontSizeValue');if(display&&size)display.textContent=size.value+'%';const e=document.getElementById('websiteThemeSample');if(!e)return;const val=id=>document.getElementById(id)?.value; e.style.fontSize=(Math.max(85,Math.min(125,Number(val('themeFontSize'))||100)))+'%';e.style.background=val('themeCardBg')||'#fff';e.style.borderColor=val('themeCardBorder')||'#ddd';e.style.color=val('themeTextColor')||'#334155';e.style.setProperty('--sample-heading',val('themeHeadingColor')||'#6d28d9');e.querySelector('h4').style.color=val('themeHeadingColor')||'#6d28d9';e.querySelector('button').style.background=val('themeButtonColor')||'#7c3aed';e.querySelector('p').style.color=val('themeTextColor')||'#334155';}
-        function saveWebsiteTheme(){const map={pageBg:'themePageBg',textColor:'themeTextColor',headingColor:'themeHeadingColor',buttonColor:'themeButtonColor',cardBg:'themeCardBg',cardBorder:'themeCardBorder',fontFamily:'themeFontFamily',fontSize:'themeFontSize'};const t={};Object.entries(map).forEach(([k,id])=>t[k]=document.getElementById(id)?.value||websiteThemeDefaults[k]);appState.settings.websiteTheme=t;saveState();applyWebsiteTheme();updateWebsiteThemeSample();enableWebsiteThemeEdit(false);showToast('บันทึกสี ตัวอักษร และกรอบการ์ดแล้ว');}
-        function resetWebsiteThemeForm(){const map={themePageBg:'pageBg',themeTextColor:'textColor',themeHeadingColor:'headingColor',themeButtonColor:'buttonColor',themeCardBg:'cardBg',themeCardBorder:'cardBorder',themeFontFamily:'fontFamily',themeFontSize:'fontSize'};Object.entries(map).forEach(([id,k])=>{const e=document.getElementById(id);if(e)e.value=websiteThemeDefaults[k];});updateWebsiteThemeSample();}
+        function updateWebsiteThemeSample(){const size=document.getElementById('themeFontSize');const display=document.getElementById('themeFontSizeValue');if(display&&size)display.textContent=size.value+'%';const e=document.getElementById('websiteThemeSample');if(!e)return;const val=id=>document.getElementById(id)?.value; const termsSample=document.getElementById('ws449TermsSample');termsSample.style.borderColor=val('themeTermsBorder');termsSample.style.color=val('themeTermsText');termsSample.style.backgroundColor=val('themeTermsBg');document.getElementById('ws451LogoSample').style.color=val('themeLogoColor');document.getElementById('ws451GroupSample').style.color=val('themeGroupColor'); e.style.fontSize=(Math.max(85,Math.min(125,Number(val('themeFontSize'))||100)))+'%';e.style.background=val('themeCardBg')||'#fff';e.style.borderColor=val('themeCardBorder')||'#ddd';e.style.color=val('themeTextColor')||'#334155';e.style.setProperty('--sample-heading',val('themeHeadingColor')||'#6d28d9');e.querySelector('h4').style.color=val('themeHeadingColor')||'#6d28d9';e.querySelector('button').style.background=val('themeButtonColor')||'#7c3aed';e.querySelector('p').style.color=val('themeTextColor')||'#334155';}
+        async function saveWebsiteTheme(){const map={pageBg:'themePageBg',textColor:'themeTextColor',headingColor:'themeHeadingColor',buttonColor:'themeButtonColor',cardBg:'themeCardBg',cardBorder:'themeCardBorder',termsBorder:'themeTermsBorder',termsText:'themeTermsText',termsBg:'themeTermsBg',logoColor:'themeLogoColor',groupColor:'themeGroupColor',fontFamily:'themeFontFamily',fontSize:'themeFontSize'};const t={};Object.entries(map).forEach(([k,id])=>t[k]=document.getElementById(id)?.value||websiteThemeDefaults[k]);if(ws445SaveBusy)return;const old=appState.settings.websiteTheme;appState.settings.websiteTheme=t;if(!await pushSharedStoreState()){appState.settings.websiteTheme=old;applyWebsiteTheme();document.getElementById('websiteThemeStatus').textContent='บันทึกไม่สำเร็จ: '+ws445SaveError;return;}saveState();applyWebsiteTheme();updateWebsiteThemeSample();enableWebsiteThemeEdit(false);showToast(ws445SheetWarning||'บันทึกสี ตัวอักษร และกรอบการ์ดลง D1 แล้ว');}
+        function resetWebsiteThemeForm(){const map={themePageBg:'pageBg',themeTextColor:'textColor',themeHeadingColor:'headingColor',themeButtonColor:'buttonColor',themeCardBg:'cardBg',themeCardBorder:'cardBorder',themeTermsBorder:'termsBorder',themeTermsText:'termsText',themeTermsBg:'termsBg',themeLogoColor:'logoColor',themeGroupColor:'groupColor',themeFontFamily:'fontFamily',themeFontSize:'fontSize'};Object.entries(map).forEach(([id,k])=>{const e=document.getElementById(id);if(e)e.value=websiteThemeDefaults[k];});updateWebsiteThemeSample();}
         document.addEventListener('input',e=>{if(e.target?.classList?.contains('theme-edit-control'))updateWebsiteThemeSample();});
         applyWebsiteTheme();
 
