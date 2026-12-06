@@ -31,7 +31,7 @@ const saveD1Media=async(db,key,file,keepDays,orderId)=>{
 const safeCompare=(a,b)=>{if(typeof a!=='string'||typeof b!=='string'||a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0};
 // Private profit computations: costs are NEVER placed in /catalog response.
 const wsMoney=n=>Math.round((Number(n)||0)*100)/100;
-const wsThaiDay=(s)=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(s));
+const wsThaiDay=(s)=>{const date=new Date(s);if(!Number.isFinite(date.getTime()))return '';const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);return ['year','month','day'].map(k=>parts.find(p=>p.type===k)?.value).join('-');};
 async function wsProfitSummary(db,day=null){
   const costs=await db.prepare('SELECT package_id,cost FROM shop_package_costs').all();
   const costMap=new Map((costs.results||[]).map(x=>[String(x.package_id),Number(x.cost)]));
@@ -74,12 +74,15 @@ async function wsProfitSummary(db,day=null){
     byTab:[...byTab.values()].map(v=>({tab:v.tab,orders:v.orders,revenue:wsMoney(v.revenue),cost:wsMoney(v.cost),missing:v.missing,profit:wsMoney((v.knownRevenue||0)-v.cost),knownRevenue:wsMoney(v.knownRevenue||0)}))};
 }
 async function wsPublishProfitDay(env,day){
-  if(!env.SHEETS_WEBAPP_URL||!env.SYNC_SHARED_SECRET)throw Error('Sheets daily profit not configured');
-  const d=await wsProfitSummary(env.DB,day);
-  const response=await fetch(env.SHEETS_WEBAPP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'daily_profit_summary',syncToken:env.SYNC_SHARED_SECRET,date:day,orders:d.orders,revenue:d.revenue,cost:d.cost,profit:d.missingCostItems?null:d.profit,missingCostItems:d.missingCostItems,categories:d.byTab.map(v=>({...v,profit:v.missing?null:v.profit}))})});
-  const payload=await response.json();
-  if(!response.ok||!payload.success)throw Error('Daily profit Sheets write failed: '+JSON.stringify(payload));
-  return {date:day,...payload};
+  const endpoint=env.PROFIT_SHEETS_WEBAPP_URL||env.SHEETS_WEBAPP_URL;
+  if(!endpoint||!env.SYNC_SHARED_SECRET)err('ยังไม่ได้ตั้งค่า URL สำหรับสรุปกำไร หรือ SYNC_SHARED_SECRET',503);
+  let d;try{d=await wsProfitSummary(env.DB,day)}catch(e){console.error('Profit calculation failed');err('อ่านข้อมูลกำไรจาก D1 ไม่สำเร็จ กรุณาตรวจ Worker logs และตารางต้นทุน',500)}
+  const report={action:'daily_profit_summary',syncToken:env.SYNC_SHARED_SECRET,date:day,orders:d.orders,revenue:d.revenue,cost:d.cost,profit:d.missingCostItems?null:d.profit,partialProfit:d.profit,knownRevenue:d.knownRevenue,missingCostItems:d.missingCostItems,missingItems:d.missingItems,categories:d.byTab.map(v=>({...v,partialProfit:v.profit,profit:v.missing?null:v.profit}))};
+  let response;try{response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(report),signal:AbortSignal.timeout(25000)})}catch(e){err('ติดต่อ Google Apps Script ไม่สำเร็จหรือหมดเวลา กรุณาตรวจ URL และการ Deploy',502)}
+  if(!response.ok)err('Google Apps Script ตอบ HTTP '+response.status+' กรุณาตรวจสิทธิ์ Web App',502);
+  let payload;try{payload=await response.json()}catch{err('Google Apps Script ไม่ได้ตอบ JSON กรุณาตรวจสิทธิ์ Web App และ doPost',502)}
+  if(payload?.success!==true){const msg=String(payload?.error||payload?.message||'');if(/token|secret|unauthoriz|forbidden|permission/i.test(msg))err('Apps Script ปฏิเสธสิทธิ์หรือ Sync Secret กรุณาตรวจค่าทั้งสองฝั่ง',502);err('Apps Script ไม่ยืนยันการบันทึก กรุณาตรวจว่ารองรับ action daily_profit_summary และส่ง success: true',502)}
+  return {success:true,date:day,orders:d.orders,partialProfit:d.profit,missingCostItems:d.missingCostItems};
 }
 const DEFAULT_FAQ_V431=[{"title": "สั่งซื้อสินค้าอย่างไร?", "description": "เลือกแอป เลือกแพ็กเกจ แล้วดำเนินการผ่านตะกร้า"}, {"title": "ตรวจสอบสถานะออเดอร์ได้ที่ไหน?", "description": "ใช้เมนูเช็คสถานะออเดอร์จากเบราว์เซอร์ที่ใช้สั่งซื้อ"}, {"title": "ดูบัญชีชำระเงินได้ที่ไหน?", "description": "กดปุ่มบัญชีชำระเงินบนหน้าเว็บไซต์"}, {"title": "ติดต่อร้านค้าได้อย่างไร?", "description": "เลือกช่องทางติดต่อร้านค้าจากเมนูหลัก"}];
 class Shop {
@@ -362,6 +365,12 @@ class Shop {
     return respond({success:true,updated:updates.length,skipped});
   }
  // Public guide and storefront action stats (no admin access to private orders).
+ if((p==='/app-terms'&&m==='GET')||(p==='/admin/app-terms'&&m==='PUT')){
+   const write=m==='PUT';if(write)await this.admin(r);const b=write?await this.body(r):{};const id=String(write?b.appId||'':u.searchParams.get('appId')||'');const catalog=await this.catalog();if(!id||id.length>150||!(catalog?.apps||[]).some(a=>String(a.id)===id))err('ไม่พบแอป',404);const key='app_terms_v1:'+id;
+   if(!write){const row=await this.db.prepare('SELECT value FROM shop_feature_config WHERE key=?').bind(key).first();return respond({terms:row?JSON.parse(row.value):null});}
+   const text=String(b.text||'').trim(),imageUrl=String(b.imageUrl||'').trim();if(text.length>5000||imageUrl.length>1000)err('ข้อมูลข้อตกลงยาวเกินกำหนด',400);if(imageUrl){let url;try{url=new URL(imageUrl)}catch{err('URL รูปไม่ถูกต้อง',400)}if(url.protocol!=='https:')err('ใช้ URL รูป HTTPS เท่านั้น',400);}
+   await this.db.prepare('INSERT INTO shop_feature_config(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=CURRENT_TIMESTAMP').bind(key,JSON.stringify({text,imageUrl})).run();return respond({success:true});
+ }
  if(p==='/store-guide'&&m==='GET'){
    const row=await this.db.prepare("SELECT value FROM shop_feature_config WHERE key='store_guide_v1'").first();
    let guide=null;try{guide=row?JSON.parse(row.value):null}catch{}
@@ -525,7 +534,7 @@ class Shop {
    const expiresAt=await saveD1Media(this.db,key,file,keepDays,orderId);
    return respond({url:mediaUrl(r,key),expiresAt},201);
  }
- if(p==='/health')return respond({ok:true,backend:'cloudflare-d1',version:'v4.27-sheet-id-reconcile-20261123',mediaStorage:'d1',reviewImages:true,reviewMultiImage:true,reviewImageLimit:4,statsMode:'soldOrders-visitors-availablePackages'});
+ if(p==='/health')return respond({ok:true,backend:'cloudflare-d1',version:'v4.54-profit-terms',mediaStorage:'d1',reviewImages:true,reviewMultiImage:true,reviewImageLimit:4,statsMode:'soldOrders-visitors-availablePackages'});
  if(p==='/auth/bootstrap'&&m==='POST'){if(!this.env.ADMIN_BOOTSTRAP_SECRET||!safeCompare(r.headers.get('X-Bootstrap-Secret'),this.env.ADMIN_BOOTSTRAP_SECRET))err('Unauthorized',403);const already=await this.db.prepare("SELECT id FROM users WHERE role='admin' LIMIT 1").first();if(already)err('มีบัญชีแอดมินแล้ว',409);return respond({user:await this.authCreate(await this.body(r),'admin')},201)}
  if(p==='/auth/register'&&m==='POST'){
     const b=await this.body(r);
@@ -585,7 +594,7 @@ class Shop {
     const cfg=await this.v2Config();
     if(!cfg.enabled)err('กรุณาเปิดระบบสะสมแต้มก่อน',409);
     if(!(cfg.cardTypes||[]).some(t=>t.id===cardType))err('ประเภทบัตรไม่ถูกต้อง',400);
-    if(!Number.isInteger(points)||points<1||points>15)err('จำนวนแต้มต้องเป็น 1–15',400);
+    if(!Number.isInteger(points)||points<1||points>Number(cfg.thresholds?.[cardType]||1))err('จำนวนแต้มเกินเกณฑ์บัตรที่เลือก',400);
     if(b.confirmPaid!==true||b.confirmDelivered!==true)err('ต้องยืนยันว่าตรวจรับเงินและส่งรหัสเรียบร้อยแล้ว',400);
     const existed=await this.db.prepare('SELECT id FROM orders WHERE id=?').bind(orderId).first();
     if(existed)err('เลขออเดอร์นี้มีอยู่ในระบบแล้ว ห้ามบันทึกซ้ำ',409);
@@ -607,10 +616,10 @@ class Shop {
     const cfg=await this.v2Config(),eligible=this.orderPointTypes(order,await this.catalog(),cfg);
     const requested=String(b.cardType||'');if(!(cfg.cardTypes||[]).some(t=>t.id===requested))err('กรุณาเลือกบัตรสะสมแต้ม',400);if(!eligible.includes(requested))err('บัตรที่เลือกไม่ตรงกับหมวดสินค้าของออเดอร์',409);
     // The same 20-character code is issued for both member and guest orders.
-    const allowedPoints=this.orderPointAmount(order,await this.catalog(),cfg,requested);
-    const requestedPoints=Number(b.points??allowedPoints);
-    if(!Number.isInteger(requestedPoints)||requestedPoints<1||requestedPoints>15)err('จำนวนแต้มต้องเป็น 1–15',400);
-    // For purchases made on the website, never exceed the points allowed by the category rules.
+    const allowedPoints=this.isManualLineOrder(order)?Number(order.linePointAmount||1):Number(cfg.thresholds?.[requested]||1);
+    const requestedPoints=Number(b.points??this.orderPointAmount(order,await this.catalog(),cfg,requested));
+    if(!Number.isInteger(requestedPoints)||requestedPoints<1||requestedPoints>Number(cfg.thresholds?.[requested]||1))err('จำนวนแต้มเกินเกณฑ์บัตรที่เลือก',400);
+    // Admin-issued codes use the selected card threshold; automatic awards retain category rules.
     // For manually verified LINE purchases, the amount is fixed at registration to prevent silent changes.
     if(!allowedPoints||requestedPoints>allowedPoints||(this.isManualLineOrder(order)&&requestedPoints!==allowedPoints))
       err('จำนวนแต้มเกินสิทธิ์ของออเดอร์ หรือไม่ตรงกับออเดอร์ LINE ที่บันทึกไว้',409);
@@ -653,9 +662,9 @@ class Shop {
     }
     const config=await this.v2Config(),types=this.orderPointTypes(order,await this.catalog(),config),claimType=String(link.type).split('~')[0];
     if(!types.includes(claimType))err('ประเภทบัตรไม่ตรงกับออเดอร์',409);
-    const maxPoints=this.orderPointAmount(order,await this.catalog(),config,claimType);
-    const amount=link.claim_points!=null?Number(link.claim_points):maxPoints;
-    if(!Number.isInteger(amount)||amount<1||amount>15||amount>maxPoints||(this.isManualLineOrder(order)&&amount!==maxPoints))err('จำนวนแต้มของรหัสไม่ตรงกับสิทธิ์ออเดอร์',409);
+    const maxPoints=this.isManualLineOrder(order)?Number(order.linePointAmount||1):Number(config.thresholds?.[claimType]||1);
+    const amount=link.claim_points!=null?Number(link.claim_points):this.orderPointAmount(order,await this.catalog(),config,claimType);
+    if(!Number.isInteger(amount)||amount<1||amount>Number(config.thresholds?.[claimType]||1)||amount>maxPoints||(this.isManualLineOrder(order)&&amount!==maxPoints))err('จำนวนแต้มของรหัสไม่ตรงกับสิทธิ์ออเดอร์',409);
     const prior=await this.db.prepare('SELECT id FROM points_v2_stamps WHERE order_id=?').bind(link.order_id).first();
     if(prior)err('ออเดอร์นี้ได้รับแต้มแล้ว ไม่สามารถรับซ้ำ',409);
     const result=await this.db.batch([
@@ -831,6 +840,7 @@ class Shop {
    const current=row?JSON.parse(row.payload):null;
    if((b.expectedRevision??null)!==(current?.revision??null))err('ข้อมูลร้านถูกเปลี่ยนแล้ว กรุณาโหลดใหม่',409);
    const c={...this.publicCatalog(b.payload),revision:crypto.randomUUID(),updatedAt:new Date().toISOString()};
+   if(c.settings?.extraContacts!==undefined){const arr=c.settings.extraContacts;if(!Array.isArray(arr)||arr.length>(c.settings.contactListVersion===1?23:20))err('ช่องทางติดต่อไม่ถูกต้อง',400);c.settings.extraContacts=arr.map(x=>{const platform=String(x?.platform||'').trim(),name=String(x?.name||'').trim(),url=String(x?.url||'').trim();if(!['Instagram','TikTok','Telegram','Discord','WhatsApp','YouTube','LINE','Facebook','X','อีเมล','อื่นๆ'].includes(platform)||name.length>120||url.length>1000||(!name&&!url))err('ช่องทางติดต่อไม่ถูกต้อง',400);if(url){let u;try{u=new URL(url)}catch{err('URL ช่องทางติดต่อไม่ถูกต้อง',400)}if(!['http:','https:'].includes(u.protocol))err('URL ช่องทางติดต่อไม่ถูกต้อง',400)}return {platform,name,url,enabled:x.enabled===true}})}
    c.formTemplates={...(c.formTemplates||{}),deliveryTemplates:{...(current?.formTemplates?.deliveryTemplates||{})}};
    const raw=JSON.stringify(c);
    if(encode(raw).length>1800000)err('ข้อมูลร้านใหญ่เกินไป กรุณาใช้ลิงก์รูปแทนภาพ Base64',413);
