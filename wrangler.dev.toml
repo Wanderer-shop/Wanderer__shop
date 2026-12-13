@@ -1,0 +1,22 @@
+name = "wanderer-api-dev"
+main = "worker.mjs"
+compatibility_date = "2026-10-16"
+workers_dev = true
+preview_urls = false
+
+[vars]
+DISABLE_EXTERNAL_INTEGRATIONS = "true"
+SHEETS_TEST_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxVvv2h3vW5PobnBAbtvbZyMGMGsORI6nPizdWjDwBOTuiiEZUhfc5AVnxqZ2CYqLan/exec"
+ALLOWED_ORIGINS = "https://wanderer-shop-test.pages.dev,http://127.0.0.1:8788,http://localhost:8788"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "wanderer-shop-db-dev"
+# Reserved for local emulation. The deployment script resolves the real TEST ID by exact name.
+database_id = "00000000-0000-0000-0000-000000000000"
+remote = false
+
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "45701"
+simple = { limit = 60, period = 60 }
