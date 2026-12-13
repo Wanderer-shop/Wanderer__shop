@@ -13,7 +13,7 @@ function ws462CatalogFromBackup(data) {
   const obj=(v,label)=>{if(!v||typeof v!=='object'||Array.isArray(v))invalid('ข้อมูล '+label+' ไม่ถูกต้อง');return v;};
   const arr=(v,label,max=10000)=>{if(!Array.isArray(v)||v.length>max)invalid('รายการ '+label+' ไม่ถูกต้องหรือมีจำนวนมากเกินไป');return v;};
   const text=(v,label,max=2000)=>{if(v==null)return '';if(typeof v!=='string'||v.length>max||/[<>\x00-\x08\x0b\x0c\x0e-\x1f]/.test(v))invalid('ข้อความ '+label+' มีอักขระที่ไม่รองรับหรือยาวเกินไป');return v;};
-  const id=(v,label)=>{const s=typeof v==='number'?String(v):v;if(typeof s!=='string'||!/^[-A-Za-z0-9_.:]{1,120}$/.test(s))invalid('รหัส '+label+' ไม่ถูกต้อง');return s;};
+  const id=(v,label)=>{const s=typeof v==='number'?String(v):v;if(typeof s!=='string'||!/^[-A-Za-z0-9_.:\u0E01-\u0E3A\u0E40-\u0E4E\u0E50-\u0E59]{1,120}$/.test(s))invalid('รหัส '+label+' ไม่ถูกต้อง (ต้องเป็นตัวเลข อักษรไทย/อังกฤษ หรือ - _ . :)');return s;};
   const price=(v,label)=>{if((typeof v!=='number'&&typeof v!=='string')||String(v).trim()===''||!Number.isFinite(Number(v))||Number(v)<0||Number(v)>10000000)invalid('ราคา '+label+' ไม่ถูกต้อง');return Number(v);};
   const url=(v,label)=>{if(v==null||v==='')return '';if(typeof v!=='string'||v.length>2000||/[<>"'`\s\\]/.test(v))invalid('URL '+label+' ไม่ถูกต้อง (ใช้ลิงก์รูปสาธารณะ ไม่ใช้ Base64)');let u;try{u=new URL(v);}catch{invalid('URL '+label+' ไม่ถูกต้อง');}if(!['https:','http:'].includes(u.protocol)||u.username||u.password||/(?:^|\.)(?:google\.com|googleusercontent\.com)$/i.test(u.hostname)&&/^(?:docs|script|drive)\./i.test(u.hostname)||/\/media\/(?:delivery|slip|chat|customer|requirement)/i.test(u.pathname))invalid('URL '+label+' ต้องเป็นลิงก์สาธารณะที่ไม่ใช่ข้อมูลส่วนตัว');return u.href;};
   const inlineImage=(v,label)=>{
@@ -27,7 +27,7 @@ function ws462CatalogFromBackup(data) {
     }
     return url(v,label);
   };
-  const fields=(row,kind,required)=>{obj(row,kind);const result={id:id(row.id,kind)};for(const k of required){result[k]=text(row[k],kind+'.'+k,200);if(!result[k].trim())invalid('ชื่อ '+kind+' ว่าง');}return result;};
+  const fields=(row,kind,required)=>{obj(row,kind);const result={id:id(row.id,kind+' '+(typeof row.name==='string'?row.name.slice(0,80):''))};for(const k of required){result[k]=text(row[k],kind+'.'+k,200);if(!result[k].trim())invalid('ชื่อ '+kind+' ว่าง');}return result;};
   const copyText=(dest,row,keys)=>{for(const k of keys)if(row[k]!=null)dest[k]=text(row[k],k);};
   const copyBool=(dest,row,keys)=>{for(const k of keys)if(typeof row[k]==='boolean')dest[k]=row[k];};
   const distinct=(rows,label)=>{const ids=new Set(rows.map(x=>x.id));if(ids.size!==rows.length)invalid('พบรหัส '+label+' ซ้ำ');return ids;};
@@ -801,7 +801,7 @@ class Shop {
     return memberRoute(this,r,u,p,{respond,err,hash,passwordHash,safeCompare});
  if(p.startsWith('/chat/')||p.startsWith('/admin/chat/'))
     return chatRoute(this,r,u,p,{respond,err,hash,validateSlipImage});
- if(p==='/health')return respond({ok:true,backend:'cloudflare-d1',version:'v4.63',channel:this.env.DISABLE_EXTERNAL_INTEGRATIONS==='true'?'TEST':'Live',mediaStorage:'d1',reviewImages:true,reviewMultiImage:true,reviewImageLimit:4,statsMode:'soldOrders-visitors-availablePackages'});
+ if(p==='/health')return respond({ok:true,backend:'cloudflare-d1',version:'v4.64',channel:this.env.DISABLE_EXTERNAL_INTEGRATIONS==='true'?'TEST':'Live',mediaStorage:'d1',reviewImages:true,reviewMultiImage:true,reviewImageLimit:4,statsMode:'soldOrders-visitors-availablePackages'});
  if(p==='/auth/bootstrap'&&m==='POST'){if(!this.env.ADMIN_BOOTSTRAP_SECRET||!safeCompare(r.headers.get('X-Bootstrap-Secret'),this.env.ADMIN_BOOTSTRAP_SECRET))err('Unauthorized',403);const already=await this.db.prepare("SELECT id FROM users WHERE role='admin' LIMIT 1").first();if(already)err('มีบัญชีแอดมินแล้ว',409);return respond({user:await this.authCreate(await this.body(r),'admin')},201)}
  if(p==='/auth/register'&&m==='POST'){
     const b=await this.body(r);
@@ -1182,7 +1182,7 @@ class Shop {
    const admin=p==='/admin/notifications', guest=p.endsWith('/guest');
    const user=guest?null:admin?await this.admin(r):await this.user(r);
    if(!guest&&!admin&&user.role!=='customer')err('ใช้บัญชีลูกค้า',403);
-   const delivery="json_extract(payload,'$.status') IN ('READY_FOR_DELIVERY','COMPLETED')";
+   const delivery="(json_extract(payload,'$.status') IN ('READY_FOR_DELIVERY','COMPLETED') AND (COALESCE(json_extract(payload,'$.lineDeliveredConfirmed'),0)<>1 OR json_extract(payload,'$.status')='COMPLETED' OR json_extract(payload,'$.deliveryNoticeAt') IS NOT NULL))";
    const fields="SELECT id,json_extract(payload,'$.status') AS status,COALESCE(json_extract(payload,'$.updatedAt'),created_at) AS at FROM orders";
    let orders=[], guestHash=null;
    if(guest){
@@ -1229,7 +1229,7 @@ class Shop {
  if(!statusChanged&&update.deliveryData===(o.deliveryData||'')&&update.pointsClaimLink===(o.pointsClaimLink||'')&&update.adminNote===(o.adminNote||'')&&JSON.stringify(images)===JSON.stringify(o.deliveryImages||[])){
    const unchanged=clean(o);delete unchanged.token;return respond({order:unchanged,statusChanged:false});
  }
- const next={...o,...update,slipApprovedAt:(['READY_FOR_DELIVERY','COMPLETED'].includes(b.status)&&this.eligiblePaidOrder({...o,status:b.status}))?(o.slipApprovedAt||new Date().toISOString()):o.slipApprovedAt,revision:crypto.randomUUID(),updatedAt:new Date().toISOString()};const saved=await this.db.prepare('UPDATE orders SET payload=? WHERE id=? AND payload=?').bind(serializeOrder(next),o.id,row.payload).run();if(!saved.meta?.changes)err('ออเดอร์ถูกแก้ไขพร้อมกัน กรุณาลองใหม่',409);/* Points are claimed with a 20-character code for both members and guests; no automatic award. */delete next.token;return respond({order:next,statusChanged})}}
+ const next={...o,...update,deliveryNoticeAt:statusChanged?(['READY_FOR_DELIVERY','COMPLETED'].includes(b.status)?new Date().toISOString():null):o.deliveryNoticeAt,slipApprovedAt:(['READY_FOR_DELIVERY','COMPLETED'].includes(b.status)&&this.eligiblePaidOrder({...o,status:b.status}))?(o.slipApprovedAt||new Date().toISOString()):o.slipApprovedAt,revision:crypto.randomUUID(),updatedAt:new Date().toISOString()};const saved=await this.db.prepare('UPDATE orders SET payload=? WHERE id=? AND payload=?').bind(serializeOrder(next),o.id,row.payload).run();if(!saved.meta?.changes)err('ออเดอร์ถูกแก้ไขพร้อมกัน กรุณาลองใหม่',409);/* Points are claimed with a 20-character code for both members and guests; no automatic award. */delete next.token;return respond({order:next,statusChanged})}}
  err('Not found',404)
  }
 }

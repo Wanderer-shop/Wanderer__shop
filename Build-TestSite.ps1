@@ -10,8 +10,8 @@ if ([regex]::Matches($html, $apiAssignment).Count -ne 1 -or -not $html.Contains(
     throw 'Could not locate the API configuration in index.html'
 }
 $html = $html -replace $apiAssignment, "const CENTRAL_API_URL = '$api';"
-if (-not $html.Contains('v4.63 Live')) { throw 'Expected v4.63 Live source HTML' }
-$html = $html.Replace('v4.63 Live', 'v4.63 TEST')
+if (-not $html.Contains('v4.64 Live')) { throw 'Expected v4.64 Live source HTML' }
+$html = $html.Replace('v4.64 Live', 'v4.64 TEST')
 $html = $html -replace 'https://(?:lineoa-001\.s6741050006\.workers\.dev|script\.google\.com|docs\.google\.com/spreadsheets)[^\s"''<>]*', ''
 $html = $html -replace '(?<=["''])wanderer_', 'wanderer_test_'
 $html = $html -replace "const ADMIN_USERNAME_EMAIL\s*=\s*'[^']+';", "const ADMIN_USERNAME_EMAIL = 's6741050006@kktech.ac.th';"

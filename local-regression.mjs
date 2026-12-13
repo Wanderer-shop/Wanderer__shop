@@ -353,6 +353,12 @@ try {
   await action(staff+'/messages',201,'POST',{text:'Hi back',image},admin);
   const reply=await request(chat+'/messages?after='+incoming.messages[0].id,200,{headers:first});
   assert.equal(reply.unread,1);
+  const lineNoticeFixture={id:'LINE-notice-fixture',source:'LINE',status:'READY_FOR_DELIVERY',lineDeliveredConfirmed:true};
+  db.prepare('INSERT INTO orders(id,user_id,payload,created_at) VALUES(?,?,?,?)').run(lineNoticeFixture.id,null,JSON.stringify(lineNoticeFixture),new Date().toISOString());
+  assert(!(await request('/admin/notifications',200,{headers:admin})).orders.some(o=>o.id===lineNoticeFixture.id));
+  db.prepare('UPDATE orders SET payload=? WHERE id=?').run(JSON.stringify({...lineNoticeFixture,status:'COMPLETED',deliveryNoticeAt:new Date().toISOString()}),lineNoticeFixture.id);
+  assert((await request('/admin/notifications',200,{headers:admin})).orders.some(o=>o.id===lineNoticeFixture.id));
+  db.prepare('DELETE FROM orders WHERE id=?').run(lineNoticeFixture.id);
   const memberNotices=await request('/notifications',200,{headers:first});
   assert(memberNotices.orders.every(o=>['READY_FOR_DELIVERY','COMPLETED'].includes(o.status)));
   assert.equal(memberNotices.chats.find(c=>c.roomId===room).unread,1);
@@ -479,9 +485,9 @@ try {
     assert.equal((await rawAction(path,method)).status,401,path);
     assert.equal((await rawAction(path,method,undefined,otherJwt)).status,403,path);
   }
-  assert.equal((await request('/health')).version,'v4.63');
-  assert.match(fixture('index.html'),/v4.63 Live/);
-  assert.match(fixture('test-env/Build-TestSite.ps1'),/v4.63 TEST/);
+  assert.equal((await request('/health')).version,'v4.64');
+  assert.match(fixture('index.html'),/v4.64 Live/);
+  assert.match(fixture('test-env/Build-TestSite.ps1'),/v4.64 TEST/);
   const healthResponse=await worker.fetch(new Request(origin+'/health'),{...env,DISABLE_EXTERNAL_INTEGRATIONS:'true'},{});
   assert.equal((await healthResponse.json()).channel,'TEST');
   for(const path of ['/auth/login','/auth/bootstrap','/points/v2/redeem','/visits']){
@@ -622,12 +628,12 @@ try {
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM order_sheet_outbox').get().n,0);
   console.log('Sheets TEST: catalog round trip, cost import, profit, committed order backup, retry and deduplication');
 
-  // v4.63 restore: only public catalog fields, TEST-only, revision guard, no Sheets calls.
+  // v4.64 restore: only public catalog fields, TEST-only, revision guard, no Sheets calls.
   const restorePath='/admin/catalog/restore-test';
   const oldCatalog=JSON.parse(db.prepare('SELECT payload FROM catalog WHERE id=1').get().payload);
   const beforeCount=db.prepare('SELECT COUNT(*) AS n FROM orders').get().n;
   const oldUsers=db.prepare('SELECT COUNT(*) AS n FROM users').get().n;
-  const restoreData={categories:[{id:'r-cat',name:'Restore Category'}],apps:[{id:'r-app',categoryId:'r-cat',name:'Restore App',description:'App with \"quotes\"',iconUrl:image,password:'NOT_IMPORTED'}],packages:[{id:'r-pkg',appId:'r-app',name:'Restore Package',price:42,customerRequirements:{password:'NOT_IMPORTED'},customerFields:[{value:'NOT_IMPORTED'}]}],settings:{workerNotifyUrl:'NOT_IMPORTED'},orders:[{private:'NOT_IMPORTED'}],users:[{private:'NOT_IMPORTED'}]};
+  const restoreData={categories:[{id:'cat-import-แอพพรีเมี่ยม',name:'Restore Category'}],apps:[{id:'r-app',categoryId:'cat-import-แอพพรีเมี่ยม',name:'Restore App',description:'App with \"quotes\"',iconUrl:image,password:'NOT_IMPORTED'}],packages:[{id:'r-pkg',appId:'r-app',name:'Restore Package',price:42,customerRequirements:{password:'NOT_IMPORTED'},customerFields:[{value:'NOT_IMPORTED'}]}],settings:{workerNotifyUrl:'NOT_IMPORTED'},orders:[{private:'NOT_IMPORTED'}],users:[{private:'NOT_IMPORTED'}]};
   const restoreBody={catalog:restoreData,expectedRevision:oldCatalog.revision};
   await testRequest(restorePath,401,'POST',restoreBody,testEnv,{});
   await testRequest(restorePath,403,'POST',restoreBody,testEnv,first);
@@ -650,7 +656,7 @@ try {
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM orders').get().n,beforeCount);assert.equal(db.prepare('SELECT COUNT(*) AS n FROM users').get().n,oldUsers);
   assert.equal(backups.length,oldBackupCount);
   await testRequest(restorePath,409,'POST',restoreBody);
-  console.log('v4.63 restore: TEST-only, private fields removed, reference validation, D1 persisted, stale revision rejected');
+  console.log('v4.64 restore: TEST-only, private fields removed, reference validation, D1 persisted, stale revision rejected');
   // Admin reset: reauthentication, role, session and recovery invalidation, audit.
   const resetTarget=(await action('/auth/register',201,'POST',{username:'reset-fixture',password})).user;
   const oldSession=customer((await action('/auth/login',200,'POST',{username:'reset-fixture',password})).session);
@@ -672,7 +678,7 @@ try {
   const audit=(await request('/admin/members/'+resetTarget.id+'/audit',200,{headers:admin})).audit;
   assert.deepEqual(audit[0].changes,{action:'password_reset'});
   assert(!JSON.stringify(audit).includes(newPassword));
-  console.log('v4.63 reset: admin reauth, customer-only, password hashed, old sessions/recovery invalid, audit redacted');
+  console.log('v4.64 reset: admin reauth, customer-only, password hashed, old sessions/recovery invalid, audit redacted');
 } finally {
   console.error=originalError;
   globalThis.fetch=originalFetch;

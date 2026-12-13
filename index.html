@@ -639,7 +639,7 @@ body button:not([class*="text-"]){font-size:calc(1rem * var(--ws-size-button,1))
                         <i class="fa-solid fa-user-shield"></i>
                     </div>
                     <div>
-                        <h2 class="font-black text-lg text-white">WANDERER Back Office <span class="text-xs px-2 py-0.5 rounded bg-purple-500/30 text-purple-300 font-normal">v4.63 Live</span></h2>
+                        <h2 class="font-black text-lg text-white">WANDERER Back Office <span class="text-xs px-2 py-0.5 rounded bg-purple-500/30 text-purple-300 font-normal">v4.64 Live</span></h2>
                         <p class="text-[11px] text-slate-400">ระบบจัดการหลังร้านและสต็อกสินค้าศูนย์กลาง</p>
                     </div>
                 </div>
@@ -7714,7 +7714,7 @@ body.ws429-admin #shopChatLauncher,body.ws429-admin #shopChatPanel{display:none}
     function openMemberPasswordReset(state){
         if(!isMemberOpen(state)||state.saving)return;
         const dialog=node('dialog',null,'ws-members-dialog ws-members-confirm');
-        dialog.style.maxWidth='min(480px,94vw)';dialog.style.width='440px';dialog.style.maxHeight='calc(100dvh - 24px)';dialog.style.overflowY='auto';
+        dialog.id='ws464ResetDialog';dialog.style.maxWidth='min(480px,94vw)';dialog.style.width='440px';dialog.style.maxHeight='calc(100dvh - 24px)';dialog.style.overflowY='auto';
         const form=node('form');
         const title=node('h3','รีเซ็ตรหัสผ่านสมาชิก');title.id='ws462ResetTitle';dialog.setAttribute('aria-labelledby',title.id);
         form.append(title,node('p','สมาชิก: '+(state.member.username||state.member.name)),node('p','รหัสเดิมและรหัสกู้คืนเดิมจะใช้ไม่ได้ สมาชิกจะออกจากระบบทุกอุปกรณ์ ไม่กระทบออเดอร์ แต้ม หรือแชท'));
@@ -8337,24 +8337,75 @@ body.ws429-admin #shopChatLauncher,body.ws429-admin #shopChatPanel{display:none}
 })();
 </script>
 
-<dialog id="ws461NoticeDialog" aria-labelledby="ws461NoticeTitle"><div class="ws461-notice-head"><h2 id="ws461NoticeTitle">แจ้งเตือนการจัดส่งและแชท</h2><button type="button" id="ws461NoticeClose" aria-label="ปิด">✕</button></div><p id="ws461NoticeStatus" role="status"></p><div id="ws461NoticeList"></div><button type="button" id="ws461NoticeRefresh" class="border rounded-lg px-3 py-2">รีเฟรช</button></dialog>
+<dialog id="ws461NoticeDialog" aria-labelledby="ws461NoticeTitle"><div class="ws461-notice-head"><h2 id="ws461NoticeTitle">แจ้งเตือนการจัดส่งและแชท</h2><button type="button" id="ws461NoticeClose" aria-label="ปิด">✕</button></div><p id="ws461NoticeStatus" role="status"></p><div id="ws464NoticeFilters" aria-label="ประเภทแจ้งเตือน"></div><button type="button" id="ws464ReadAll">อ่านทั้งหมด</button><div id="ws461NoticeList"></div><button type="button" id="ws461NoticeRefresh" class="border rounded-lg px-3 py-2">รีเฟรช</button></dialog>
 <dialog id="ws461SlipZoom" aria-label="ดูสลิปเต็มรูป"><form method="dialog"><button aria-label="ปิดรูปสลิป">✕</button></form><img alt="สลิปการชำระเงิน"></dialog>
 <style id="ws461-style">
 .ws461-product-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere}.ws461-product-row>span{flex:1 1 140px}.ws461-product-row button:disabled{opacity:.4}#ws461NoticeButton{flex-shrink:0}#ws461NoticeButtonAdmin{flex-shrink:0} .ws461-services{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,32%);gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:3px 2px 10px;overscroll-behavior-x:contain}.ws461-services[hidden]{display:none}.ws461-service-card{display:flex;flex-direction:column;gap:8px;min-width:0;background:var(--ws-card-bg,#fff);scroll-snap-align:start;overflow-wrap:anywhere}.ws461-service-card strong{margin-top:auto}.ws461-service-card button,.ws461-service-card select{min-height:40px}.ws461-service-image{width:100%;aspect-ratio:16/10;object-fit:contain;border-radius:10px;background:#f5f3ff}.ws461-service-desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.ws461-detail-gallery{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}.ws461-detail-gallery img{width:100%;height:auto;object-fit:contain}#websiteReadyPopup>div:last-child{max-height:90dvh;overflow:auto}#paymentModal>div:last-child,#adminSlipScroll{max-height:calc(100dvh - 24px);overscroll-behavior:contain;min-height:0}#paymentModal>div:last-child>div:first-child,#adminSlipScroll>div:first-child{position:sticky;top:0;background:var(--ws-card-bg,#fff);z-index:2;padding:8px 0}#ws461SlipZoom,#ws461NoticeDialog{border:1px solid var(--ws-card-border,#ddd6fe);border-radius:16px;background:var(--ws-card-bg,#fff);color:var(--ws-text,#334155);padding:14px;width:min(94vw,560px);max-height:90dvh;overflow:auto}#ws461SlipZoom{width:min(96vw,1000px)}#ws461SlipZoom img{width:100%;height:auto}#ws461SlipZoom form{position:sticky;top:0;text-align:right;background:var(--ws-card-bg,#fff)}#ws461SlipZoom button,#ws461NoticeClose{min-width:44px;min-height:44px}#ws461SlipZoom::backdrop,#ws461NoticeDialog::backdrop{background:#160d2999}.ws461-notice-head{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;background:var(--ws-card-bg,#fff)}#ws461NoticeList{display:grid;gap:7px;margin:10px 0}#ws461NoticeList article{border:1px solid var(--ws-card-border,#ddd6fe);padding:10px;border-radius:10px;overflow-wrap:anywhere}#ws461NoticeButton{border:1px solid var(--ws-card-border,#ddd6fe);border-radius:12px;min-height:36px;padding:5px 9px;font-size:12px;color:var(--ws-heading,#7c3aed)}#ws461NoticeButtonAdmin{border:1px solid #a78bfa;border-radius:12px;padding:6px;color:inherit}.ws461-notice-new{font-weight:700;color:var(--ws-heading,#7c3aed)}#adminTab-members .ws-members-dialog-body{scrollbar-gutter:stable}#adminTab-members .ws-members-filters input,#adminTab-members .ws-members-filters select,#adminChatSearch input,#adminChatSearch select{min-height:40px}#adminTab-chat .ws-chat-room-item{min-height:48px}#adminTab-chat .ws-chat-room-item[aria-pressed=true]{box-shadow:inset 3px 0 var(--chat-send,#7c3aed)}#shopChatPanel .ws-chat-composer{padding-bottom:max(8px,env(safe-area-inset-bottom))}#adminTab-promotions input,#adminTab-promotions select{min-width:0;max-width:100%}#adminTab-promotions label{overflow-wrap:anywhere}@media(max-width:640px){.ws461-services{grid-auto-columns:minmax(135px,calc((100% - 12px)/2))}.ws461-service-card{padding:8px}.ws461-service-desc{display:none}#paymentModal,#adminSlipModal{padding:8px}#paymentModal>div:last-child,#adminSlipScroll{padding:12px;max-height:calc(100dvh - 16px)}#paymentModal input:not([type=checkbox]),#paymentModal select,#paymentModal textarea{font-size:16px}#ws461NoticeButton .ws461-notice-label{display:none}#ws461NoticeButton{padding:4px;min-width:32px}#adminTab-members .ws-members-dialog-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#adminTab-chat .ws-chat-thread{min-height:260px}}
 </style>
 <script>
 function ws461OpenSlipZoom(src){if(!appState.isAdminLoggedIn||!isEmbeddedOrderImage(src))return;const d=document.getElementById('ws461SlipZoom');d.querySelector('img').src=src;d.showModal();}
-(()=>{const zoom=document.getElementById('ws461SlipZoom');zoom.addEventListener('close',()=>zoom.querySelector('img').removeAttribute('src'));const dialog=document.getElementById('ws461NoticeDialog'),list=document.getElementById('ws461NoticeList'),status=document.getElementById('ws461NoticeStatus');let busy=false,scope='',seen=new Map(),initial=true,noticeGeneration=0;
+(()=>{const zoom=document.getElementById('ws461SlipZoom');zoom.addEventListener('close',()=>zoom.querySelector('img').removeAttribute('src'));const dialog=document.getElementById('ws461NoticeDialog'),list=document.getElementById('ws461NoticeList'),status=document.getElementById('ws461NoticeStatus');let busy=false,scope='',seen=new Map(),initial=true,noticeGeneration=0,feed=[],filter='all',read=new Set();
 const labels={READY_FOR_DELIVERY:'พร้อมส่งมอบ',COMPLETED:'จัดส่งเสร็จแล้ว'};
 const create=(id)=>{const b=document.createElement('button');b.type='button';b.id=id;b.setAttribute('aria-label','แจ้งเตือนการจัดส่งและแชท');const icon=document.createElement('i');icon.className='fa-solid fa-bell';icon.setAttribute('aria-hidden','true');const text=document.createElement('span');text.className='ws461-notice-label';text.textContent=' แจ้งเตือน';const badge=document.createElement('span');badge.className='ws461-notice-new';b.append(icon,text,badge);b.onclick=()=>{dialog.showModal();refresh(true);};return b;};
 const customer=create('ws461NoticeButton'),admin=create('ws461NoticeButtonAdmin');document.getElementById('ws435CartHeader')?.before(customer);const heading=document.querySelector('#viewAdmin>div:first-child');heading?.append(admin);
 const clear=()=>{list.replaceChildren();status.textContent='';for(const b of [customer,admin])b.lastElementChild.textContent='';};
-async function refresh(open=false){if(busy||document.hidden)return;const isAdmin=!!(appState.isAdminLoggedIn&&sessionStorage.getItem('wanderer_admin_session'));const jwt=!isAdmin?customerSessionToken():'';const current=isAdmin?'admin:'+sessionStorage.getItem('wanderer_admin_session'):jwt?'member:'+jwt:'guest';if(current!==scope){scope=current;seen=new Map();initial=true;clear();}const thisScope=scope,generation=noticeGeneration;busy=true;if(open)status.textContent='กำลังโหลด...';try{let data;if(isAdmin)data=await centralRequest('/admin/notifications');else if(jwt)data=await centralRequest('/notifications','GET',undefined,undefined,jwt);else{const entries=Object.entries(orderTokens()).slice(-20).filter(([id,token])=>/^[A-Za-z0-9_-]{1,36}$/.test(id)&&/^[a-f0-9]{64}$/.test(token)).map(([id,token])=>({id,token}));const key=localStorage.getItem('wanderer_chat_guest');const guestKey=/^[a-f0-9]{64}$/.test(key||'')?key:undefined;data=entries.length||guestKey?await centralRequest('/notifications/guest','POST',{orders:entries},undefined,undefined,guestKey):{orders:[],chats:[]};}const nowScope=appState.isAdminLoggedIn&&sessionStorage.getItem('wanderer_admin_session')?'admin:'+sessionStorage.getItem('wanderer_admin_session'):customerSessionToken()?'member:'+customerSessionToken():'guest';if(generation!==noticeGeneration||thisScope!==nowScope){clear();return;}const rows=(Array.isArray(data.orders)?data.orders:[]).filter(r=>Object.hasOwn(labels,r.status));const chats=Array.isArray(data.chats)?data.chats:[];if(initial&&!open){for(const r of rows)seen.set(r.id,r.status);initial=false;}const orderCount=(open||dialog.open||initial)?0:rows.filter(r=>seen.get(r.id)!==r.status).length;const count=orderCount+chats.reduce((n,c)=>n+Math.max(0,Number(c.unread)||0),0);for(const b of [customer,admin])b.lastElementChild.textContent=count?' '+(count>99?'99+':count):'';if(dialog.open){list.replaceChildren();const render=(titleText,at)=>{const row=document.createElement('article');const title=document.createElement('strong');title.textContent=titleText;const when=document.createElement('small');const date=new Date(at);when.textContent=Number.isFinite(date.getTime())?date.toLocaleString('th-TH',{timeZone:'Asia/Bangkok'}):'';row.append(title,when);list.append(row);};const feed=[...rows.map(r=>({title:r.id+' '+labels[r.status],at:r.at})),...chats.map(c=>({title:(isAdmin?'ลูกค้าส่งข้อความใหม่':'ร้านค้าส่งข้อความใหม่')+' ('+c.unread+' ข้อความยังไม่อ่าน)',at:c.at}))];feed.sort((a,b)=>String(b.at).localeCompare(String(a.at)));for(const item of feed)render(item.title,item.at);for(const r of rows)seen.set(r.id,r.status);initial=false;status.textContent=feed.length?'การจัดส่งล่าสุดและข้อความแชทที่ยังไม่อ่าน':'ยังไม่มีแจ้งเตือน';}}catch(e){if(dialog.open){clear();status.textContent='โหลดแจ้งเตือนไม่สำเร็จ กรุณาลองใหม่';}}finally{busy=false;}}
+const filters=document.getElementById('ws464NoticeFilters');
+const keyOf=n=>n.type+':'+n.id+':'+n.version;
+function unread(n){return !read.has(keyOf(n));}
+function paint(){
+ const count=feed.filter(unread).reduce((sum,n)=>sum+(n.type==='chat'?n.count:1),0);
+ for(const b of [customer,admin])b.lastElementChild.textContent=count?' '+(count>99?'99+':count):'';
+ if(!dialog.open)return;
+ list.replaceChildren();filters.replaceChildren();
+ for(const [value,label] of [['all','ทั้งหมด'],['delivery','จัดส่ง'],['chat','แชท'],['unread','ยังไม่อ่าน']]){
+  const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-pressed',String(filter===value));b.onclick=()=>{filter=value;paint();};filters.append(b);
+ }
+ for(const n of feed.filter(n=>filter==='all'||filter===n.type||(filter==='unread'&&unread(n)))){
+  const row=document.createElement('article');row.dataset.unread=String(unread(n));
+  const icon=document.createElement('i');icon.className='ws464-notice-icon '+n.type+' fa-solid '+(n.type==='delivery'?'fa-box':'fa-comment');icon.setAttribute('aria-hidden','true');
+  const body=document.createElement('div');body.className='ws464-notice-body';
+  const kind=document.createElement('small');kind.textContent=n.type==='delivery'?'อัปเดตการจัดส่ง':'Live Chat';
+  const title=document.createElement('strong');title.textContent=n.title;
+  const state=document.createElement('span');state.className=n.type==='delivery'?'ws464-notice-state':'';state.textContent=n.message;
+  const when=document.createElement('small');const date=new Date(n.at);when.textContent=Number.isFinite(date.getTime())?date.toLocaleString('th-TH',{timeZone:'Asia/Bangkok'}):'';
+  body.append(kind,title,state,when);if(n.type==='delivery'){const go=document.createElement('button');go.type='button';go.textContent='ดูออเดอร์';go.onclick=()=>{dialog.close();if(appState.isAdminLoggedIn&&sessionStorage.getItem('wanderer_admin_session')){openAdminOrderEditModal(n.id);}else{navigateTo('order-tracking');document.getElementById('trackOrderIdInput').value=n.id;searchOrderManual();}};body.append(go);}
+  if(unread(n)){const b=document.createElement('button');b.type='button';b.textContent='อ่านแล้ว';b.onclick=()=>{read.add(keyOf(n));paint();};body.append(b);}
+  row.append(icon,body);list.append(row);
+ }
+ status.textContent=list.children.length?'การจัดส่งล่าสุดและข้อความแชท':'ไม่มีการแจ้งเตือนในหมวดนี้';
+}
+document.getElementById('ws464ReadAll').onclick=()=>{for(const n of feed)read.add(keyOf(n));paint();};
+async function refresh(open=false){if(busy||document.hidden)return;const isAdmin=!!(appState.isAdminLoggedIn&&sessionStorage.getItem('wanderer_admin_session'));const jwt=!isAdmin?customerSessionToken():'';const current=isAdmin?'admin:'+sessionStorage.getItem('wanderer_admin_session'):jwt?'member:'+jwt:'guest';if(current!==scope){scope=current;seen=new Map();read.clear();feed=[];filter='all';initial=true;clear();}const thisScope=scope,generation=noticeGeneration;busy=true;if(open)status.textContent='กำลังโหลด...';try{let data;if(isAdmin)data=await centralRequest('/admin/notifications');else if(jwt)data=await centralRequest('/notifications','GET',undefined,undefined,jwt);else{const entries=Object.entries(orderTokens()).slice(-20).filter(([id,token])=>/^[A-Za-z0-9_-]{1,36}$/.test(id)&&/^[a-f0-9]{64}$/.test(token)).map(([id,token])=>({id,token}));const key=localStorage.getItem('wanderer_chat_guest');const guestKey=/^[a-f0-9]{64}$/.test(key||'')?key:undefined;data=entries.length||guestKey?await centralRequest('/notifications/guest','POST',{orders:entries},undefined,undefined,guestKey):{orders:[],chats:[]};}const nowScope=appState.isAdminLoggedIn&&sessionStorage.getItem('wanderer_admin_session')?'admin:'+sessionStorage.getItem('wanderer_admin_session'):customerSessionToken()?'member:'+customerSessionToken():'guest';if(generation!==noticeGeneration||thisScope!==nowScope){clear();return;}const rows=(Array.isArray(data.orders)?data.orders:[]).filter(r=>Object.hasOwn(labels,r.status));const chats=Array.isArray(data.chats)?data.chats:[];feed=[...rows.map(r=>({type:'delivery',id:r.id,version:r.status,title:r.id,message:labels[r.status],at:r.at,count:1})),...chats.map(c=>({type:'chat',id:c.roomId,version:String(c.lastId),title:isAdmin?'ลูกค้าส่งข้อความใหม่':'ร้านค้าส่งข้อความใหม่',message:c.unread+' ข้อความยังไม่อ่าน',at:c.at,count:Math.max(0,Number(c.unread)||0)}))];feed.sort((a,b)=>String(b.at).localeCompare(String(a.at)));if(initial){for(const n of feed)if(n.type==='delivery')read.add(keyOf(n));initial=false;}paint();}catch(e){if(dialog.open){clear();status.textContent='โหลดแจ้งเตือนไม่สำเร็จ กรุณาลองใหม่';}}finally{busy=false;}}
 
-window.ws461ClearNotices=()=>{noticeGeneration++;scope='';seen.clear();initial=true;clear();if(dialog.open)dialog.close();};
+window.ws461ClearNotices=()=>{noticeGeneration++;scope='';seen.clear();read.clear();feed=[];initial=true;clear();if(dialog.open)dialog.close();};
 document.getElementById('ws461NoticeClose').onclick=()=>dialog.close();document.getElementById('ws461NoticeRefresh').onclick=()=>refresh(true);setInterval(()=>refresh(false),45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(false);});setTimeout(()=>refresh(false),3000);
 })();
 </script>
+<style id="ws464-fixes">
+#ws464ResetDialog{background:#fff;color:#1e293b;border:1px solid #ddd6fe;border-radius:18px;padding:0;margin:auto;position:fixed;inset:0;box-shadow:0 20px 70px #0005;overflow:auto;box-sizing:border-box}
+#ws464ResetDialog::backdrop{background:rgba(24,16,40,.64)}
+#ws464ResetDialog form{display:grid;gap:14px;padding:20px}
+#ws464ResetDialog h3{font-size:1.15rem;font-weight:700;color:#6d28d9;background:#f5f0ff;padding:12px;border-radius:10px}
+#ws464ResetDialog form>p:nth-of-type(2){background:#fff7ed;color:#9a3412;padding:12px;border-radius:9px}
+#ws464ResetDialog input{background:#fff;color:#1e293b;border:1px solid #c4b5fd;padding:10px;font-size:16px;box-sizing:border-box}
+#ws464ResetDialog button{border:1px solid #c4b5fd;border-radius:9px;padding:9px 13px;background:#fff;color:#475569}
+#ws464ResetDialog button[type=submit]{background:#7c3aed;color:#fff;font-weight:600}
+html.dark #ws464ResetDialog,html.dark #ws464ResetDialog input{background:#1e293b;color:#f1f5f9}
+html.dark #ws464ResetDialog h3{background:#312e52;color:#ddd6fe}
+#ws461NoticeDialog{width:min(540px,94vw);max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box}
+#ws464NoticeFilters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#ws464NoticeFilters button,#ws464ReadAll,#ws461NoticeList button{border:1px solid #c4b5fd;border-radius:8px;padding:7px 10px;font-size:.85rem}
+#ws464NoticeFilters button[aria-pressed=true]{background:#7c3aed;color:#fff}
+#ws461NoticeList article{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;padding:12px;background:var(--ws-card-bg,#fff)}
+#ws461NoticeList article[data-unread=true]{border-color:#a78bfa}
+.ws464-notice-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:#ede9fe;color:#6d28d9}
+.ws464-notice-icon.delivery{background:#dcfce7;color:#15803d}
+.ws464-notice-body{display:grid;gap:5px;min-width:0}
+.ws464-notice-body small{display:block;color:inherit;opacity:.75}
+.ws464-notice-body strong{display:block;overflow-wrap:anywhere}
+.ws464-notice-state{font-weight:600;color:#15803d}
+html.dark .ws464-notice-state{color:#86efac}
+</style>
 </body>
 </html>
 
